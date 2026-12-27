@@ -1,0 +1,206 @@
+<div class="pagina">
+  <h1>{{ filtro() === 'fila' ? 'Qual área verificar primeiro' : 'Focos em acompanhamento' }}</h1>
+  @if (!acesso.sessao()) {
+    <section class="bloco estreito" aria-label="Acesso restrito">
+      <app-login (liberado)="carregar()" />
+    </section>
+  } @else {
+    <p class="intro">
+      @if (filtro() === 'fila') {
+        A ordem vem de uma regra ainda sem validação em campo.
+      }
+      Suspeita não é caso confirmado.
+      @if (temSimulado()) {
+        <strong>Há registros simulados, com etiqueta.</strong>
+      }
+    </p>
+    <p role="status">{{ aviso() }}</p>
+
+    <div class="focos">
+      <section aria-labelledby="t-lista">
+        <h2 id="t-lista" #tituloLista tabindex="-1" [class.so-leitor]="filtro() === 'fila'">
+          @if (filtro() === 'fila') {
+            Fila de verificação
+          } @else {
+            {{ lista().length }} {{ lista().length === 1 ? 'registro' : 'registros' }}
+          }
+        </h2>
+        @if (selecionado()) {
+          <p>Só os do ponto marcado no mapa. <button type="button" class="link" (click)="selecionado.set(null)">Ver todos</button></p>
+        }
+        @if (vazio()) {
+          <p>Nenhuma suspeita registrada ainda. <a routerLink="/registrar">Registrar a primeira</a></p>
+        } @else if (carregou() && !lista().length) {
+          <p>Nenhum registro nesta situação.</p>
+        }
+        @if (filtro() === 'fila') {
+          @if (fila(); as f) {
+            @if (!aVerificar().length && !vazio()) {
+              <p>Nenhuma área esperando verificação{{ selecionado() ? ' neste ponto' : '' }}.</p>
+            }
+            <ol class="fila">
+              @for (a of aVerificar(); track a.chave) {
+                <li [class.primeira]="a.posicao === 1"><ng-container [ngTemplateOutlet]="area" [ngTemplateOutletContext]="{ $implicit: a }" /></li>
+              }
+            </ol>
+            <details class="regra">
+              <summary>Como a ordem é calculada</summary>
+              <p>
+                <strong>É uma regra de pontos, ainda sem validação em campo.</strong> Ela ajuda a escolher por onde começar.
+                Não mede a chance de haver monilíase.
+              </p>
+              <ul class="pontos">
+                @for (c of f.criterios; track c.texto) {
+                  <li><strong>+{{ c.pontos }}</strong><span>{{ c.texto }}</span></li>
+                }
+              </ul>
+              <p>
+                “Por perto” é até {{ f.raio_km }} km ou, sem localização, no mesmo município. “Recente” é dos últimos
+                {{ f.janela_dias }} dias. No empate, vem antes a área com
+                sinal visto pelo técnico e, depois, a que espera há mais tempo.
+              </p>
+              <p>
+                A foto vale pouco de propósito: em fotos de outro país, o modelo acusou mais da metade dos frutos sadios.
+                Por isso, ela sozinha nunca passa à frente de um sinal que o técnico viu.
+              </p>
+            </details>
+          }
+        } @else {
+          <ul class="registros">
+            @for (o of lista(); track o.id) {
+              <li><ng-container [ngTemplateOutlet]="registro" [ngTemplateOutletContext]="{ $implicit: o }" /></li>
+            }
+          </ul>
+        }
+      </section>
+
+      <div class="focos-mapa">
+        <div class="barra-focos">
+          <label for="filtro">Mostrar</label>
+          <select #f id="filtro" (change)="filtrar(f.value)">
+            <option value="fila">Fila de verificação</option>
+            <option value="todas">Todos os registros</option>
+            @for (s of situacoes; track s.id) {
+              <option [value]="s.id">{{ s.rotulo }}</option>
+            }
+          </select>
+          <button type="button" class="botao" (click)="carregar()" [disabled]="carregando()">
+            {{ carregando() ? 'Atualizando…' : 'Atualizar' }}
+          </button>
+        </div>
+        <app-mapa rotulo="Mapa dos focos suspeitos" [focos]="focos()" [posicoes]="posicoes()" [(selecionado)]="selecionado" />
+        @if (selecionado()) {
+          <p>
+            {{ lista().length === 1 ? 'A lista mostra 1 registro deste ponto.' : 'A lista mostra ' + lista().length + ' registros deste ponto.' }}
+            <button type="button" class="link" (click)="irParaLista()">Ir para a lista</button>
+          </p>
+        }
+        <ul class="legenda" aria-label="Legenda do mapa">
+          <li><span class="foco foco-ativo"></span>Suspeita em aberto</li>
+          <li><span class="foco foco-confirmado"></span>Confirmada por laudo oficial</li>
+          <li><span class="foco foco-descartado"></span>Descartada</li>
+        </ul>
+        <p class="ajuda">
+          @if (filtro() === 'fila') {
+            O número é a posição na fila. Ponto sem número já está em andamento ou foi confirmado.
+          } @else {
+            O número é a quantidade de registros naquela região.
+          }
+          @if (semLocal()) {
+            {{ semLocal() }} sem localização: {{ semLocal() === 1 ? 'aparece' : 'aparecem' }} só na lista.
+          }
+        </p>
+      </div>
+
+      @if (filtro() === 'fila' && (emAndamento().length || confirmadas().length)) {
+        <div class="focos-andamento">
+          @if (emAndamento().length) {
+            <h2>Já em andamento</h2>
+            <ul class="andamento">
+              @for (a of emAndamento(); track a.chave) {
+                <li><ng-container [ngTemplateOutlet]="area" [ngTemplateOutletContext]="{ $implicit: a }" /></li>
+              }
+            </ul>
+          }
+          @if (confirmadas().length) {
+            <h2>Confirmadas por laudo oficial</h2>
+            <ul class="registros">
+              @for (o of confirmadas(); track o.id) {
+                <li><ng-container [ngTemplateOutlet]="registro" [ngTemplateOutletContext]="{ $implicit: o }" /></li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+  }
+  <p class="erro" role="alert">{{ erro() }}</p>
+</div>
+
+<ng-template #area let-a>
+  @if (a.posicao) {
+    <h3 class="fita area-alvo" [id]="'area-' + a.chave" tabindex="-1" [class.fita-1]="a.posicao === 1" [class.fita-2]="a.posicao === 2">
+      <span class="numero">{{ a.posicao }}</span><span class="so-leitor">º lugar:&ngsp;</span><span class="nome">{{ a.municipio }}</span>
+    </h3>
+  } @else {
+    <h3 class="area-alvo" [id]="'area-' + a.chave" tabindex="-1">{{ a.municipio }}</h3>
+  }
+  @if (a.motivos.length) {
+    <ul class="pontos" aria-label="Motivos desta posição">
+      @for (m of a.motivos; track m.texto) {
+        <li><strong>+{{ m.pontos }}</strong><span>{{ m.texto }}</span></li>
+      }
+    </ul>
+  } @else {
+    <p>Nenhum sinal marcado e nenhuma suspeita com sinais por perto.</p>
+  }
+  <p class="ajuda">
+    @if (a.simulado) {
+      <span class="etiqueta">Simulado</span>
+    }
+    {{ a.pontos }} {{ a.pontos === 1 ? 'ponto' : 'pontos' }}, {{ a.itens.length }} {{ a.itens.length === 1 ? 'registro' : 'registros' }}.
+    {{ a.posicao ? 'Espera desde' : 'Registro de' }} {{ a.esperando_desde | date: 'dd/MM' }} ({{ haQuantosDias(a.esperando_desde) }}).
+  </p>
+  @if (a.lat === null) {
+    <p><strong>Sem localização.</strong> Confirme o local com quem registrou antes de sair.</p>
+  }
+  <details>
+    <summary>{{ a.itens.length === 1 ? 'Ver o registro' : 'Ver os ' + a.itens.length + ' registros' }}</summary>
+    @for (o of a.itens; track o.id) {
+      <div class="registro">
+        <ng-container [ngTemplateOutlet]="registro" [ngTemplateOutletContext]="{ $implicit: o, dentroDeArea: true }" />
+      </div>
+    }
+  </details>
+</ng-template>
+
+<ng-template #registro let-o let-dentroDeArea="dentroDeArea">
+  @if (!dentroDeArea) {
+    <h3>
+      {{ o.municipio }}
+      @if (o.simulado) {
+        <span class="etiqueta">Simulado</span>
+      }
+    </h3>
+  }
+  <p>{{ textoCurto(o) }}@if (o.modelo_dummy) { (modelo de demonstração)}</p>
+  @if (o.sinais.length) {
+    <p>Visto no fruto: {{ sinaisVistos(o) }}</p>
+  }
+  <p class="ajuda">Registrado em {{ o.criado_em | date: 'dd/MM/yyyy, HH:mm' }}</p>
+  <label [attr.for]="'s-' + o.id">Situação</label>
+  <select #s [id]="'s-' + o.id" (change)="mudar(o, s)">
+    @for (x of situacoes; track x.id) {
+      <option [value]="x.id" [selected]="x.id === o.status">{{ x.rotulo }}</option>
+    }
+  </select>
+  @if (apagando() === o.id) {
+    <p>
+      Apagar de vez este registro?
+      <button type="button" class="link perigo" (click)="apagar(o)">Sim, apagar</button>
+      <button type="button" class="link" (click)="apagando.set(null)">Cancelar</button>
+    </p>
+  } @else {
+    <button type="button" class="link" [attr.aria-label]="'Apagar registro de ' + o.municipio" (click)="apagando.set(o.id)">Apagar</button>
+  }
+</ng-template>

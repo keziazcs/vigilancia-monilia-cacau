@@ -1,0 +1,27 @@
+== GET /health
+{"status":"ok","modelo_carregado":true,"modelo_dummy":false,"versao_modelo":"20261222-1447","classes":["sadio","monilia","podridao_parda"],"rag_pronto":true}
+== POST /api/acesso/entrar (senha errada)
+{"detail":"E-mail ou senha incorretos."}  [HTTP 401]
+== GET /api/ocorrencias/fila sem sessão
+{"detail":"Sua sessão terminou. Entre de novo."}  [HTTP 401]
+== POST /api/acesso/entrar (demo@example.com / DEMO_SENHA do .env)
+[HTTP 200]
+{"token":"<omitido>","email":"demo@example.com","expira_em":"2026-12-27T13:33:54+00:00"}
+== GET /api/ocorrencias com sessão
+{"itens":[],"total":0}  [HTTP 200]
+== GET /api/ocorrencias/fila com sessão
+{"a_verificar":[],"em_andamento":[],"criterios":[{"texto":"Pó branco ou creme visto no fruto","pontos":4},{"texto":"Mancha marrom de aspecto oleoso vista no fruto","pontos":2},{"texto":"Fruto visto com deformação ou inchaços","pontos":2},{"texto":"Caso confirmado por laudo oficial na área ou por perto","pontos":4},{"texto":"Cada outra suspeita recente com sinais, na área ou por perto (até 3)","pontos":1},{"texto":"Foto com leitura compatível com monilíase","pontos":1}],"raio_km":10,"janela_dias":30}  [HTTP 200]
+== Front
+GET / -> HTTP 200
+GET /entrar -> HTTP 200
+GET /focos -> HTTP 200
+GET /registrar -> HTTP 200
+GET /sobre -> HTTP 200
+1. /focos sem sessão -> /entrar?volta=%2Ffocos
+2. login pelo formulário -> ok; URL /focos
+3. título da aba: Focos · Vigilância da Monilíase
+4. h1: Qual área verificar primeiro
+5. mapa Leaflet presente: true
+6. aviso de modo de demonstração (modelo de teste) visível: false
+7. mensagem de erro de login: ""
+captura: C:/Users/kezia/Downloads/projeto-cacau/evidencias/testes/tela_focos.png

@@ -1,0 +1,62 @@
+INFO:     Will watch for changes in these directories: ['C:\\Users\\kezia\\Downloads\\projeto-cacau\\api']
+INFO:     Loading environment from '.env'
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [2732] using WatchFiles
+INFO:     Started server process [3404]
+INFO:     Waiting for application startup.
+2026-12-26 22:33:33,152 INFO app.inference: Carregando modelo ONNX C:\Users\kezia\Downloads\projeto-cacau\api\models\cacau_classifier.onnx (versão 20261222-1447)
+2026-12-26 22:33:33,391 INFO app.rag: RAG: 42 trechos carregados de C:\Users\kezia\Downloads\projeto-cacau\api\knowledge
+INFO:     Application startup complete.
+INFO:     127.0.0.1:63987 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63989 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63990 - "POST /api/acesso/entrar HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63991 - "GET /api/ocorrencias/fila HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63992 - "POST /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63993 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63994 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "OPTIONS /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "POST /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "OPTIONS /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "OPTIONS /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64855 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55018 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53149 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53149 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53149 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57140 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58506 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55829 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50441 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50919 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60017 - "OPTIONS /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60017 - "POST /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60017 - "OPTIONS /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "OPTIONS /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60017 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64056 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54447 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62724 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62724 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "POST /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52957 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65214 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54061 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51272 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58391 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49855 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49855 - "GET /api/ocorrencias HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58391 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57914 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51687 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53961 - "OPTIONS /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53961 - "POST /api/acesso/entrar HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53962 - "POST /api/acesso/entrar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53963 - "GET /api/ocorrencias/fila HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53964 - "POST /api/acesso/sair HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:62997 - "POST /api/acesso/entrar HTTP/1.1" 401 Unauthorized

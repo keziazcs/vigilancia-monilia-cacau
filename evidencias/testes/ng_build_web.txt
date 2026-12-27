@@ -1,0 +1,22 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-4SSCSXBR.js    | main          | 295.33 kB |                80.03 kB
+styles-F5CH3VKJ.css | styles        |  23.67 kB |                 5.29 kB
+
+                    | Initial total | 319.00 kB |                85.32 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk--q7g_peM.js   | leaflet-src   | 149.59 kB |                37.65 kB
+chunk-u5E8jmW0.js   | suspeita      |  22.50 kB |                 7.14 kB
+chunk-ExYRl5lR.js   | focos         |  15.06 kB |                 4.81 kB
+chunk-CFeiuJaH.js   | -             |   7.02 kB |                 3.22 kB
+chunk-ChARPulN.js   | sobre         |   3.51 kB |                 1.52 kB
+chunk-CzWyLCsG.js   | inicio        |   2.77 kB |                 1.24 kB
+chunk-C2mJumJY.js   | -             |   2.46 kB |                 1.07 kB
+chunk-CXX3sZDX.js   | entrar        | 980 bytes |               980 bytes
+
+Application bundle generation complete. [3.424 seconds] - 2026-12-27T01:33:23.106Z
+
+Output location: C:\Users\kezia\Downloads\projeto-cacau\web\dist\web
+

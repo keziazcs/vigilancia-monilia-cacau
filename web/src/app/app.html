@@ -1,0 +1,55 @@
+<a class="pular" href="#conteudo" (click)="irParaConteudo($event)">Ir para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" [routerLink]="acesso.sessao() ? '/inicio' : '/'">Vigilância da Monilíase</a>
+    <nav aria-label="Principal">
+      @if (acesso.sessao()) {
+        <a routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
+        <a routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
+        <a routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
+        <a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a>
+        <button type="button" (click)="sair()">Sair</button>
+      } @else {
+        <a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a>
+        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Entrar</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<div role="status">
+  @switch (servidor.estado()) {
+    @case ('acordando') {
+      <p class="faixa">O servidor está acordando. Pode levar cerca de 1 minuto.</p>
+    }
+    @case ('fora') {
+      <p class="faixa faixa-erro">
+        Sem conexão com o servidor.
+        <button type="button" class="link" (click)="servidor.verificar()">Tentar de novo</button>
+      </p>
+    }
+    @case ('pronto') {
+      @if (servidor.saude()?.modelo_dummy) {
+        <p class="faixa">
+          <strong>Modo de demonstração.</strong> O modelo de IA ainda não foi carregado, então toda foto volta como
+          “não foi possível avaliar”.
+        </p>
+      }
+    }
+  }
+</div>
+
+<main id="conteudo" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <p>
+      <strong>Este aplicativo faz uma triagem, não um diagnóstico.</strong> Ele usa inteligência artificial para indicar
+      sinais parecidos com doenças do cacau e pode errar. Para confirmar, procure um técnico agrícola ou a Adab.
+    </p>
+    <a routerLink="/privacidade">Privacidade</a>
+  </div>
+</footer>

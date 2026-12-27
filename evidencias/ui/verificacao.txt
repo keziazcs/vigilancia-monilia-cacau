@@ -1,0 +1,68 @@
+
+== login @ 360px  (URL /)
+  login sem rolar a 740px de altura: botão Entrar termina em 507 px (janela 740)
+  login sem rolar a 640px de altura: botão Entrar termina em 507 px (janela 640)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+  Tab: Ir para o conteúdo → Vigilância da Monilíase → Como funciona → Entrar → email → senha → INPUT → Entrar → keziasilvaest@gmail.com
+
+== inicio @ 360px  (URL /inicio)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+  Tab: Ver detalhes → Registrar suspeita → Ver todos em Focos → Privacidade → Ir para o conteúdoVigilância [SEM FOCO VISÍVEL] → Ir para o conteúdo → Vigilância da Monilíase → Início → Registrar → Focos → Como funciona
+
+== como-funciona @ 360px  (URL /sobre)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== privacidade @ 360px  (URL /privacidade)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== focos @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== Ver detalhes @ 360px: href /focos?area=-14.79,-39.05%7Csimulado → /focos?area=-14.79,-39.05%7Csimulado; foco em #area--14.79,-39.05|simulado; aviso de filtro: true; marcador selecionado: true
+
+== login @ 1280px  (URL /)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== inicio @ 1280px  (URL /inicio)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== como-funciona @ 1280px  (URL /sobre)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== privacidade @ 1280px  (URL /privacidade)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== focos @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  texto 200%: rolagem lateral 0px 
+
+== Ver detalhes @ 1280px: href /focos?area=-14.79,-39.05%7Csimulado → /focos?area=-14.79,-39.05%7Csimulado; foco em #area--14.79,-39.05|simulado; aviso de filtro: true; marcador selecionado: true

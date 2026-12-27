@@ -1,0 +1,35 @@
+# Material de origem e configuração de ferramentas (fora do conjunto entregue; ver ARQUITETURA.md)
+_origem/
+.claude/
+CLAUDE.md
+.github/modernize/
+
+# Segredos
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Dados e pesos intermediários do treino (o modelo exportado em .onnx é versionado)
+data/raw/
+data/processed/
+*.zip
+*.pt
+*.pth
+*.ckpt
+!api/models/*.onnx
+
+# Sistema
+.DS_Store
+Thumbs.db
+docs/pdf/rascunho_documento_abnt.pdf
+docs/pdf/rascunho_documento_abnt.docx

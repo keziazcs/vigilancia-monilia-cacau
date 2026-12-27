@@ -1,0 +1,494 @@
+{
+ "config": {
+  "out": "ns_s42",
+  "data_root": "full",
+  "mendeley_zip": "",
+  "yolo_zip": "unab.zip",
+  "external_zip": "peru.zip",
+  "cocoa_zip": "cmd.zip",
+  "reuse_crops": true,
+  "split_seed": 42,
+  "min_box_px": 150,
+  "holdout_source": "",
+  "extra_ood_dir": "",
+  "model_name": "tf_efficientnet_b0.ns_jft_in1k",
+  "pretrained": true,
+  "weights_file": "ns.pth",
+  "img_size": 224,
+  "crop_cache_size": 384,
+  "bbox_margin": 0.15,
+  "batch_size": 32,
+  "epochs_full": 4,
+  "lr_full": 0.0001,
+  "lp_c": 0.003,
+  "weight_decay": 0.02,
+  "label_smoothing": 0.05,
+  "num_workers": 3,
+  "seed": 42,
+  "test_frac": 0.15,
+  "val_frac": 0.15,
+  "group_gap_seconds": 30,
+  "group_gap_seconds_yolo": 6,
+  "dup_hamming": 6,
+  "target_recall_monilia": 0.95,
+  "target_selective_acc": 0.92,
+  "max_abstention": 0.3,
+  "default_conf": 0.6,
+  "smoke": false,
+  "mount_drive": false,
+  "download": true
+ },
+ "best": {
+  "epoch": 4,
+  "criterio": "epoca final do cronograma"
+ },
+ "history": [
+  {
+   "phase": "linear",
+   "epoch": 0,
+   "loss": NaN,
+   "val_f1_macro": 0.7634104716703246,
+   "val_recall_monilia": 0.813953488372093
+  },
+  {
+   "phase": "ajuste_fino",
+   "epoch": 1,
+   "loss": 0.5327803621420989,
+   "val_f1_macro": 0.8351716140162009,
+   "val_recall_monilia": 0.9069767441860465
+  },
+  {
+   "phase": "ajuste_fino",
+   "epoch": 2,
+   "loss": 0.4586798407741495,
+   "val_f1_macro": 0.7891960802036727,
+   "val_recall_monilia": 0.9255813953488372
+  },
+  {
+   "phase": "ajuste_fino",
+   "epoch": 3,
+   "loss": 0.40230031996159943,
+   "val_f1_macro": 0.8372457652399286,
+   "val_recall_monilia": 0.9255813953488372
+  },
+  {
+   "phase": "ajuste_fino",
+   "epoch": 4,
+   "loss": 0.37179931011554357,
+   "val_f1_macro": 0.8315916651153299,
+   "val_recall_monilia": 0.9116279069767442
+  }
+ ],
+ "calibracao": {
+  "temperature": 0.7800354957580566,
+  "ece_val_antes": 0.05598704323609005,
+  "ece_val_depois": 0.03640805159901972,
+  "ece_teste_antes": 0.03948625111679651,
+  "ece_teste_depois": 0.04311111263899625
+ },
+ "limiares": {
+  "monilia": 0.26,
+  "confianca": 0.6
+ },
+ "teste_argmax": {
+  "sadio": {
+   "precision": 0.8865546218487395,
+   "recall": 0.9094827586206896,
+   "f1-score": 0.8978723404255319,
+   "support": 232.0
+  },
+  "monilia": {
+   "precision": 0.8826291079812206,
+   "recall": 0.8703703703703703,
+   "f1-score": 0.8764568764568764,
+   "support": 216.0
+  },
+  "podridao_parda": {
+   "precision": 0.7407407407407407,
+   "recall": 0.6666666666666666,
+   "f1-score": 0.7017543859649122,
+   "support": 30.0
+  },
+  "accuracy": 0.8765690376569037,
+  "macro avg": {
+   "precision": 0.8366414901902335,
+   "recall": 0.8155065985525756,
+   "f1-score": 0.8253612009491068,
+   "support": 478.0
+  },
+  "weighted avg": {
+   "precision": 0.8756292506591494,
+   "recall": 0.8765690376569037,
+   "f1-score": 0.8758864014066027,
+   "support": 478.0
+  }
+ },
+ "teste_matriz_confusao": [
+  [
+   211,
+   18,
+   3
+  ],
+  [
+   24,
+   188,
+   4
+  ],
+  [
+   3,
+   7,
+   20
+  ]
+ ],
+ "teste_politica": {
+  "recall_monilia_politica": 0.9305555555555556,
+  "falso_alarme_monilia": 0.1946564885496183,
+  "taxa_abstencao": 0.012552301255230125,
+  "acuracia_nos_aceitos": 0.8538135593220338,
+  "monilia_vira_incerto": 0.004629629629629629,
+  "monilia_vira_sadio": 0.05555555555555555,
+  "recall_monilia_ic95": [
+   0.8756476683937824,
+   0.9724802061078296
+  ],
+  "falso_alarme_ic95": [
+   0.13888201320132013,
+   0.26607033639143723
+  ]
+ },
+ "teste_por_estagio": {
+  "m1": {
+   "n": 64,
+   "recall_politica": 0.84375,
+   "ic95": [
+    0.6934890891840608,
+    0.9516129032258065
+   ]
+  },
+  "m2": {
+   "n": 60,
+   "recall_politica": 0.9833333333333333,
+   "ic95": [
+    0.9387436224489797,
+    1.0
+   ]
+  },
+  "m3": {
+   "n": 72,
+   "recall_politica": 1.0,
+   "ic95": [
+    1.0,
+    1.0
+   ]
+  },
+  "monilia": {
+   "n": 20,
+   "recall_politica": 0.8,
+   "ic95": [
+    0.6110507246376812,
+    1.0
+   ]
+  }
+ },
+ "teste_por_fonte": {
+  "cocoamonilia": {
+   "n": 304,
+   "acuracia_argmax": 0.8848684210526315
+  },
+  "yolov4_unab": {
+   "n": 174,
+   "acuracia_argmax": 0.8620689655172413
+  }
+ },
+ "teste_externo": {
+  "foto_inteira_final": {
+   "n": 1561,
+   "f1_macro_argmax": 0.41599079379287146,
+   "argmax": {
+    "sadio": {
+     "precision": 0.9678972712680578,
+     "recall": 0.6097067745197169,
+     "f1-score": 0.7481389578163772,
+     "support": 989.0
+    },
+    "monilia": {
+     "precision": 0.19236417033773862,
+     "recall": 0.9849624060150376,
+     "f1-score": 0.32186732186732187,
+     "support": 133.0
+    },
+    "podridao_parda": {
+     "precision": 0.7777777777777778,
+     "recall": 0.10047846889952153,
+     "f1-score": 0.17796610169491525,
+     "support": 209.0
+    },
+    "accuracy": 0.5672426746806912,
+    "macro avg": {
+     "precision": 0.646013073127858,
+     "recall": 0.5650492164780919,
+     "f1-score": 0.41599079379287146,
+     "support": 1331.0
+    },
+    "weighted avg": {
+     "precision": 0.8605487539403336,
+     "recall": 0.5672426746806912,
+     "f1-score": 0.6160125457122374,
+     "support": 1331.0
+    }
+   },
+   "ece": 0.24895793217451925,
+   "auroc_monilia": 0.9415755582612625,
+   "recall_monilia_politica": 0.9849624060150376,
+   "recall_monilia_ic95": [
+    0.9624060150375939,
+    1.0
+   ],
+   "monilia_vira_sadio": 0.015037593984962405,
+   "falso_alarme_monilia": 0.6368948247078464,
+   "falso_alarme_em_sadios": 0.5783619817997978,
+   "falso_alarme_em_sadios_ic95": [
+    0.5470171890798786,
+    0.608720930232558
+   ],
+   "auroc_monilia_vs_sadio": 0.9694230520689995,
+   "taxa_abstencao": 0.0067618332081141996,
+   "por_classe": {
+    "monilia": {
+     "n": 133,
+     "sadio": 0.015,
+     "monilia": 0.985,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "outra: broca (Carmenta)": {
+     "n": 152,
+     "sadio": 0.1118,
+     "monilia": 0.875,
+     "podridao_parda": 0.0,
+     "incerto": 0.0132
+    },
+    "outra: vassoura-de-bruxa": {
+     "n": 78,
+     "sadio": 0.0256,
+     "monilia": 0.9744,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "podridao_parda": {
+     "n": 209,
+     "sadio": 0.0383,
+     "monilia": 0.9139,
+     "podridao_parda": 0.0383,
+     "incerto": 0.0096
+    },
+    "sadio": {
+     "n": 989,
+     "sadio": 0.4125,
+     "monilia": 0.5784,
+     "podridao_parda": 0.002,
+     "incerto": 0.0071
+    }
+   }
+  },
+  "recorte_do_fruto_final": {
+   "n": 1561,
+   "f1_macro_argmax": 0.42994123541970003,
+   "argmax": {
+    "sadio": {
+     "precision": 0.9565916398713826,
+     "recall": 0.6016177957532861,
+     "f1-score": 0.7386716325263811,
+     "support": 989.0
+    },
+    "monilia": {
+     "precision": 0.19316493313521546,
+     "recall": 0.9774436090225563,
+     "f1-score": 0.3225806451612903,
+     "support": 133.0
+    },
+    "podridao_parda": {
+     "precision": 0.7777777777777778,
+     "recall": 0.1339712918660287,
+     "f1-score": 0.22857142857142856,
+     "support": 209.0
+    },
+    "accuracy": 0.5657400450788881,
+    "macro avg": {
+     "precision": 0.6425114502614586,
+     "recall": 0.5710108988806237,
+     "f1-score": 0.42994123541970003,
+     "support": 1331.0
+    },
+    "weighted avg": {
+     "precision": 0.8522281168259479,
+     "recall": 0.5657400450788881,
+     "f1-score": 0.6169954161881827,
+     "support": 1331.0
+    }
+   },
+   "ece": 0.25072884306613885,
+   "auroc_monilia": 0.9506539721591123,
+   "recall_monilia_politica": 0.9849624060150376,
+   "recall_monilia_ic95": [
+    0.9624060150375939,
+    1.0
+   ],
+   "monilia_vira_sadio": 0.015037593984962405,
+   "falso_alarme_monilia": 0.5909849749582637,
+   "falso_alarme_em_sadios": 0.5399393326592518,
+   "falso_alarme_em_sadios_ic95": [
+    0.5085945399393327,
+    0.5712841253791708
+   ],
+   "auroc_monilia_vs_sadio": 0.9732926857082038,
+   "taxa_abstencao": 0.012021036814425245,
+   "por_classe": {
+    "monilia": {
+     "n": 133,
+     "sadio": 0.015,
+     "monilia": 0.985,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "outra: broca (Carmenta)": {
+     "n": 152,
+     "sadio": 0.1711,
+     "monilia": 0.7895,
+     "podridao_parda": 0.0066,
+     "incerto": 0.0329
+    },
+    "outra: vassoura-de-bruxa": {
+     "n": 78,
+     "sadio": 0.0256,
+     "monilia": 0.9744,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "podridao_parda": {
+     "n": 209,
+     "sadio": 0.0622,
+     "monilia": 0.8325,
+     "podridao_parda": 0.0766,
+     "incerto": 0.0287
+    },
+    "sadio": {
+     "n": 989,
+     "sadio": 0.4499,
+     "monilia": 0.5399,
+     "podridao_parda": 0.0,
+     "incerto": 0.0101
+    }
+   }
+  },
+  "foto_inteira_decisao": {
+   "n": 1399,
+   "f1_macro_argmax": 0.5538023174764103,
+   "argmax": {
+    "sadio": {
+     "precision": 0.9915966386554622,
+     "recall": 0.7821969696969697,
+     "f1-score": 0.8745367919534145,
+     "support": 1056.0
+    },
+    "monilia": {
+     "precision": 0.3796680497925311,
+     "recall": 0.973404255319149,
+     "f1-score": 0.5462686567164179,
+     "support": 188.0
+    },
+    "podridao_parda": {
+     "precision": 0.5161290322580645,
+     "recall": 0.1568627450980392,
+     "f1-score": 0.24060150375939848,
+     "support": 102.0
+    },
+    "accuracy": 0.7615156017830609,
+    "macro avg": {
+     "precision": 0.6291312402353526,
+     "recall": 0.6374879900380526,
+     "f1-score": 0.5538023174764103,
+     "support": 1346.0
+    },
+    "weighted avg": {
+     "precision": 0.8700956947039278,
+     "recall": 0.7615156017830609,
+     "f1-score": 0.7806468894122964,
+     "support": 1346.0
+    }
+   },
+   "ece": 0.08948980444519163,
+   "auroc_monilia": 0.9571390511887701,
+   "recall_monilia_politica": 0.9840425531914894,
+   "recall_monilia_ic95": [
+    0.9627659574468085,
+    1.0
+   ],
+   "monilia_vira_sadio": 0.005319148936170213,
+   "falso_alarme_monilia": 0.385146804835924,
+   "falso_alarme_em_sadios": 0.3390151515151515,
+   "falso_alarme_em_sadios_ic95": [
+    0.3096590909090909,
+    0.3683712121212121
+   ],
+   "auroc_monilia_vs_sadio": 0.9754442698259187,
+   "taxa_abstencao": 0.010401188707280832,
+   "por_classe": {
+    "monilia": {
+     "n": 188,
+     "sadio": 0.0053,
+     "monilia": 0.984,
+     "podridao_parda": 0.0,
+     "incerto": 0.0106
+    },
+    "outra: broca (Carmenta)": {
+     "n": 35,
+     "sadio": 0.0571,
+     "monilia": 0.9429,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "outra: vassoura-de-bruxa": {
+     "n": 18,
+     "sadio": 0.1111,
+     "monilia": 0.8889,
+     "podridao_parda": 0.0,
+     "incerto": 0.0
+    },
+    "podridao_parda": {
+     "n": 102,
+     "sadio": 0.0294,
+     "monilia": 0.8627,
+     "podridao_parda": 0.0882,
+     "incerto": 0.0196
+    },
+    "sadio": {
+     "n": 1056,
+     "sadio": 0.6458,
+     "monilia": 0.339,
+     "podridao_parda": 0.0057,
+     "incerto": 0.0095
+    }
+   }
+  }
+ },
+ "ood": {
+  "fundo_sem_fruto": {
+   "n": 222,
+   "abstencao": 0.11261261261261261,
+   "falso_alarme_monilia": 0.3783783783783784,
+   "auroc_msp": 0.7613366504579895
+  }
+ },
+ "onnx": {
+  "tamanho_mb": 16.090334,
+  "paridade_max_diff": 1.430511474609375e-06,
+  "latencia_cpu_ms": 4.333341121673584
+ },
+ "split": {
+  "treino": 2388,
+  "val": 478,
+  "teste": 478,
+  "grupos": 1013
+ }
+}

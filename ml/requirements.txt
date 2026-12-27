@@ -1,0 +1,8 @@
+torch
+torchvision
+timm
+onnx
+onnxruntime
+onnxscript
+scikit-learn
+matplotlib
