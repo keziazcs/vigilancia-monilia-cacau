@@ -1,4 +1,4 @@
-import { Ocorrencia, Ponto, Triagem } from './modelos';
+import { Ocorrencia, Ponto } from './modelos';
 import { TEXTO_RESULTADO, rotuloSinal } from './textos';
 
 /** Registros que caem na mesma célula de ~1 km viram um só ponto no mapa. */
@@ -30,24 +30,30 @@ export function agruparFocos(ocorrencias: Ocorrencia[]): Foco[] {
   }));
 }
 
+const PALAVRAS_MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+
+/**
+ * Nome de município com inicial maiúscula, mesmo digitado em minúsculas:
+ * "santa cruz da vitória" vira "Santa Cruz da Vitória". De, da, do, das, dos e "e" ficam minúsculas
+ * (menos no começo); partes com hífen também ganham maiúscula ("pau-brasil" vira "Pau-Brasil").
+ */
+export function nomeDeMunicipio(texto: string): string {
+  const maiuscula = (p: string) => p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
+  return texto
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((palavra, i) => {
+      const p = palavra.toLocaleLowerCase('pt-BR');
+      return i > 0 && PALAVRAS_MINUSCULAS.has(p) ? p : p.split('-').map(maiuscula).join('-');
+    })
+    .join(' ');
+}
+
 /** "hoje", "há 1 dia", "há 5 dias". */
 export function haQuantosDias(iso: string, agora = new Date()): string {
   const dias = Math.max(0, Math.floor((agora.getTime() - new Date(iso).getTime()) / 86_400_000));
   return dias === 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : `há ${dias} dias`;
-}
-
-/** Faixas só de apresentação: a decisão da triagem é da API. */
-export function forcaDoSinal(p: number): 'fraco' | 'moderado' | 'forte' {
-  return p < 0.5 ? 'fraco' : p < 0.75 ? 'moderado' : 'forte';
-}
-
-/**
- * Probabilidade da classe que o resultado mostra. Numa suspeita de monilíase o campo `confianca` da API é o da
- * classe mais provável, que pode ser outra (o limiar da monilíase é baixo de propósito), então não serve aqui.
- */
-export function probabilidadeDoResultado(t: Triagem): number | null {
-  if (t.resultado === 'incerto') return null;
-  return t.probabilidades[t.resultado === 'suspeita_monilia' ? 'monilia' : t.resultado] ?? null;
 }
 
 /** Texto para o técnico encaminhar. É montado no aparelho e pode ter o ponto exato, que nunca vai para a API. */
@@ -58,7 +64,7 @@ export function montarRelatorio(o: Ocorrencia, pontoExato: Ponto | null): string
     'RELATÓRIO DE SUSPEITA FITOSSANITÁRIA EM CACAU',
     `Registro: ${o.id}`,
     `Data: ${quando}`,
-    `Município: ${o.municipio}`,
+    `Município: ${nomeDeMunicipio(o.municipio)}`,
     `Local: ${pontoExato ? `${pontoExato.lat.toFixed(5)}, ${pontoExato.lon.toFixed(5)}` : 'não informado'}`,
     `Triagem por foto: ${TEXTO_RESULTADO[o.resultado].curto}${o.modelo_dummy ? ' (modelo de demonstração)' : ''}`,
     `Sinais observados no fruto: ${o.sinais.map(rotuloSinal).join('; ') || 'nenhum marcado'}`,
@@ -66,5 +72,13 @@ export function montarRelatorio(o: Ocorrencia, pontoExato: Ponto | null): string
     '',
     `${analisada ? 'Triagem automática' : 'Registro de campo'}, sem valor de laudo. Só a análise oficial confirma a doença.`,
     'Nenhum fruto, casca ou muda deve sair da área até a verificação.',
+    '',
+    // Preenchido à mão por quem envia: estes dados não vão para a API.
+    'Preencha antes de enviar:',
+    'Propriedade: ____________________',
+    'Localidade: ____________________',
+    'Como chegar: ____________________',
+    'Desde quando os sinais aparecem: ____________________',
+    'Contato de quem registrou: ____________________',
   ].join('\n');
 }

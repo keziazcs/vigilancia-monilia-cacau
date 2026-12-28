@@ -1,6 +1,8 @@
-# Front: Vigilância da Monilíase (Angular 22)
+# Front: FitoRonda (Angular 22)
 
-Telas abertas: **Entrar** (em `/` e `/entrar`), **Como funciona** e **Privacidade**. Só para quem entrou: **Início** (`/inicio`, painel com a próxima área, contagens e últimos registros), **Registrar** (foto, triagem, sinais, localização e relatório) e **Focos** (fila, mapa e acompanhamento; `?area=` abre numa área da fila). Com sessão aberta, `/` leva a `/inicio`.
+O nome do app fica só em `NOME_APP` (`src/app/core/textos.ts`): cabeçalho e título das abas, este por uma `TitleStrategy` (`src/app/core/titulo.ts`). O `index.html` é estático e repete o nome; um teste falha se for diferente.
+
+Telas abertas: **Entrar** (em `/` e `/entrar`), **Solicitar acesso** (`/acesso`), **Como funciona** e **Privacidade**. Só para quem entrou: **Início** (`/inicio`: quantas áreas esperam verificação, quantas estão em verificação, o botão Registrar suspeita e a área a verificar primeiro, com mapa pequeno), **Registrar** (foto, triagem, sinais, localização e relatório) e **Focos** (fila, mapa e acompanhamento; `?area=` abre numa área da fila). Com sessão aberta, `/` leva a `/inicio`.
 
 ## Rodar no computador
 
@@ -49,15 +51,22 @@ O navegador só libera o GPS em HTTPS ou em `localhost`.
 - **A senha fica só como hash** (scrypt com sal). A sessão vale 12 horas e termina ao sair, ao trocar a senha ou ao fechar a aba. São 5 tentativas por minuto para cada e-mail.
 - **O técnico pode registrar mesmo quando a triagem não conclui**, porque a observação dele conta.
 - **A fila de verificação é uma regra de pontos, não um modelo.** Fica em `api/app/prioridade.py`, com os pesos no topo do arquivo. Soma os sinais vistos, as suspeitas por perto e a leitura da foto, e mostra o motivo de cada posição. Pesos, raio (10 km) e janela (30 dias) são escolhas de projeto, sem validação em campo.
-- **A foto pesa menos do que qualquer sinal visto**, porque o modelo acusou 58% dos frutos sadios nas fotos do Peru (`ml/RESULTADOS.md`).
+- **A foto pesa menos do que qualquer sinal visto**, porque o modelo acusou 51% dos frutos sadios nas fotos do Peru (`ml/RESULTADOS.md`).
 - **Quem confirma o enquadramento é a pessoa.** O modelo não reconhece fruto aberto nem foto que não é de cacau. Nesses casos dá para registrar sem análise.
-- As faixas fraco, moderado e forte (50% e 75%) são só de apresentação. Quem decide é a API.
+- **O alerta da foto é um aviso para conferir.** O título é "Alerta: confira o fruto de perto" e a explicação diz que cerca de 3 em cada 10 frutos sadios também recebem o aviso (29,5% com foto inteira, Colômbia, `ml/RESULTADOS.md`). A tela não mostra "sinal forte, moderado ou fraco"; a pontuação do modelo fica só em Detalhes técnicos, como pontuação, não como chance de doença.
 
 ## Visual
 
-Direção "Fita de marcação". Todo o estilo está em `src/styles.css`, com cores e fontes em variáveis no topo. Nada clicável vai dentro da fita, porque o recorte corta o contorno de foco.
+Todo o estilo está em `src/styles.css`, com cores e fontes em variáveis no topo. Verde-escuro sobre branco, cantos retos, sem sombra.
 
-Tipografia: Atkinson Hyperlegible Next em textos, títulos e botões; Sofia Sans Extra Condensed só no número e no município das fitas. Nenhum texto abaixo de 17px. Verificado em 360 e 1280 px, com texto em 200%: capturas e relatório em `evidencias/ui/`.
+- **Laranja só em três lugares:** a ação principal (no máximo um botão laranja por tela), o item selecionado (o ponto escolhido no mapa) e a etapa concluída (barra de progresso de Registrar). Sem etiqueta em forma de fita ou pílula.
+- **Tipografia:** Atkinson Hyperlegible Next em tudo. Nome de cidade em negrito escuro, nunca sobre laranja. Nenhum texto abaixo de 17px.
+- **Mapa colorido** (OpenStreetMap). Ponto em aberto: quadrado verde-escuro com número e borda brancos. Escolhido: laranja com número escuro. Confirmada (círculo) e descartada (tracejado) se distinguem pela forma.
+- **Cabeçalho, menu e rodapé:** cada destino aparece uma vez por tela. O cabeçalho mostra só o nome (sem sessão, leva ao login). Com sessão: Início, Registrar e Focos, mais "Sair"; no celular os três ficam na barra de baixo, que some durante os passos de Registrar. "Como funciona" e "Privacidade" ficam só no rodapé, em todas as páginas. O cabeçalho fica fixo ao rolar, em uma linha, com até 52px; se quebrar em mais de uma linha (texto muito ampliado) ou se a janela for baixa, volta a rolar com a página.
+- **Focos e Início:** a primeira área fica sob "Verificar primeiro", em texto comum; em Focos, as outras vêm na lista "Depois" com posição, nome e motivo curto (`src/app/core/areas.ts`). Município com mais de uma área aberta vira "Itabuna, área A", "área B", pela data do registro mais antigo. "Vou verificar esta área" passa os registros novos para "em verificação" pela rota PATCH que já existe, com "Desfazer". No celular, Lista | Mapa; na tela larga, lado a lado.
+- **Registrar em 4 passos** (`?passo=1` a `4`: foto, sinais, leitura, local). O Voltar do celular volta um passo sem perder a foto. A análise começa no passo dos sinais, mas o resultado só aparece depois, para a pessoa marcar o que viu sem ser influenciada.
+
+Verificado em 360 e 1280 px, com texto em 200%: sem rolagem lateral, nenhum texto abaixo de 17px, contraste AA e alvos de 44px ou mais na checagem automática. Capturas e relatório em `evidencias/ui/verificacao.txt`.
 
 ## Pendente
 

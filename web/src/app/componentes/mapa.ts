@@ -24,9 +24,13 @@ export class Mapa {
   readonly focos = input<Foco[]>([]);
   /** Posição na fila por local. Com ela, o número do ponto é a posição; sem ela, é a quantidade de registros. */
   readonly posicoes = input<Map<string, number> | null>(null);
+  /** Nome da área por ponto ("Itabuna, área A"), o mesmo da lista. Sem ele, vale o município. */
+  readonly nomes = input<Map<string, string> | null>(null);
   /** Com a mira ligada, o mapa serve para escolher um ponto: quem usa lê `centro()`. */
   readonly mira = input(false);
   readonly inicio = input<Ponto | null>(null);
+  /** Abre perto deste ponto (zoom 11) em vez de enquadrar todos: no Início, a 1ª área fica no centro. */
+  readonly aproximar = input<Ponto | null>(null);
   readonly selecionado = model<string | null>(null);
 
   protected readonly semFundo = signal(false);
@@ -49,7 +53,7 @@ export class Mapa {
       this.criar();
     });
     effect(() => {
-      if (this.mapa()) this.desenhar(this.focos(), this.selecionado(), this.posicoes());
+      if (this.mapa()) this.desenhar(this.focos(), this.selecionado(), this.posicoes(), this.nomes());
     });
   }
 
@@ -58,12 +62,24 @@ export class Mapa {
     return c ? { lat: c.lat, lon: c.lng } : null;
   }
 
+  /** Recalcula o tamanho depois que o mapa volta a aparecer (por exemplo, na troca Lista | Mapa do celular). */
+  ajustar(): void {
+    const mapa = this.mapa();
+    if (!mapa) return;
+    mapa.invalidateSize();
+    // Escondido, o mapa não tinha tamanho para enquadrar os pontos: enquadra agora.
+    if (!this.enquadrado) this.desenhar(this.focos(), this.selecionado(), this.posicoes(), this.nomes());
+  }
+
   private criar(): void {
     const inicio = this.inicio();
+    const perto = this.aproximar();
+    if (perto) this.enquadrado = true;
     const mapa = this.L.map(this.tela().nativeElement, { zoomControl: false }).setView(
-      inicio ? [inicio.lat, inicio.lon] : CENTRO,
-      inicio ? 15 : 8,
+      perto ? [perto.lat, perto.lon] : inicio ? [inicio.lat, inicio.lon] : CENTRO,
+      perto ? 11 : inicio ? 15 : 8,
     );
+    mapa.attributionControl.setPrefix(false); // tira o "Leaflet"; o crédito do OpenStreetMap continua
     this.L.control.zoom({ zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(mapa);
     this.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -76,14 +92,19 @@ export class Mapa {
     this.mapa.set(mapa);
   }
 
-  private desenhar(focos: Foco[], selecionado: string | null, posicoes: Map<string, number> | null): void {
+  private desenhar(
+    focos: Foco[],
+    selecionado: string | null,
+    posicoes: Map<string, number> | null,
+    nomes: Map<string, string> | null,
+  ): void {
     // Redesenhar troca os elementos: guarda qual marcador tinha o foco do teclado para devolver.
     const comFoco = (document.activeElement as HTMLElement | null)?.dataset?.['foco'];
     this.camada.clearLayers();
     for (const f of focos) {
       const n = f.itens.length;
       const posicao = posicoes?.get(f.chave);
-      const nome = `${f.itens[0].municipio}: ${n} ${n === 1 ? 'registro' : 'registros'}${posicao ? `, posição ${posicao} na fila` : ''}`;
+      const nome = `${nomes?.get(f.chave) ?? f.itens[0].municipio}: ${n} ${n === 1 ? 'registro' : 'registros'}${posicao ? `, posição ${posicao} na fila` : ''}`;
       const marca = posicoes ? (posicao ?? '') : n;
       const alternar = () => this.selecionado.set(f.chave === this.selecionado() ? null : f.chave);
       const marcador = this.L.marker([f.lat, f.lon], {
@@ -113,7 +134,7 @@ export class Mapa {
         if (comFoco === f.chave) el.focus();
       }
     }
-    if (!this.enquadrado && focos.length) {
+    if (!this.enquadrado && focos.length && this.tela().nativeElement.clientWidth > 0) {
       this.enquadrado = true;
       this.mapa()!.fitBounds(this.L.latLngBounds(focos.map((f) => [f.lat, f.lon])), { padding: [48, 48], maxZoom: 11, animate: false });
     }

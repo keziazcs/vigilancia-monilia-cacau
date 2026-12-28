@@ -1,30 +1,43 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AvisarAdab } from '../../componentes/avisar-adab';
 import { Login } from '../../componentes/login';
 import { Mapa } from '../../componentes/mapa';
+import { AvisoVerificacao, Verificacao } from '../../componentes/verificar';
 import { AcessoService } from '../../core/acesso.service';
 import { ApiService, ehAcessoNegado, mensagemDeErro } from '../../core/api.service';
-import { AreaFila, Fila, Ocorrencia, Situacao } from '../../core/modelos';
+import { AreaVista, ETAPAS, etapaDaArea, linkDeRota, nomesPorLocal, simulacao, verFila } from '../../core/areas';
+import { Fila, Ocorrencia, Situacao } from '../../core/modelos';
 import { SITUACOES, TEXTO_RESULTADO, rotuloSinal, rotuloSituacao } from '../../core/textos';
-import { agruparFocos, chaveDoLocal, haQuantosDias } from '../../core/vigilancia';
+import { agruparFocos, chaveDoLocal, haQuantosDias, montarRelatorio } from '../../core/vigilancia';
 
-type Filtro = 'fila' | 'todas' | Situacao;
-type AreaComRegistros = AreaFila & { itens: Ocorrencia[] };
+type FiltroSituacao = 'todas' | Situacao;
+
+/** Perguntas antes de encerrar um registro. São só lembretes: a API não guarda comprovante. */
+const PERGUNTA_ANTES: Partial<Record<Situacao, string>> = {
+  confirmada_oficial: 'Você tem o laudo oficial?',
+  descartada: 'O órgão oficial respondeu, ou a verificação afastou a suspeita?',
+};
 
 @Component({
   selector: 'app-focos',
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, Login, Mapa],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, Login, Mapa, AvisarAdab, AvisoVerificacao],
   templateUrl: './focos.html',
+  providers: [Verificacao],
 })
 export class Focos {
   private readonly api = inject(ApiService);
   protected readonly acesso = inject(AcessoService);
+  protected readonly verificacao = inject(Verificacao);
   protected readonly situacoes = SITUACOES;
+  protected readonly etapas = ETAPAS;
   protected readonly haQuantosDias = haQuantosDias;
+  protected readonly linkDeRota = linkDeRota;
+  protected readonly etapaDaArea = etapaDaArea;
   private readonly injector = inject(Injector);
-  private readonly tituloLista = viewChild<ElementRef<HTMLElement>>('tituloLista');
-  /** Área pedida pelo Início (?area=<chave da fila>): marca o ponto e leva o foco até ela na primeira carga. */
+  private readonly mapa = viewChild(Mapa);
+  /** Área pedida pelo Início (?area=<chave da fila>): abre os detalhes dela na primeira carga. */
   readonly area = input<string>();
   private areaAplicada = false;
 
@@ -34,35 +47,63 @@ export class Focos {
   protected readonly carregou = signal(false);
   protected readonly erro = signal('');
   protected readonly aviso = signal('');
-  protected readonly filtro = signal<Filtro>('fila');
+  /** Só no celular: lista ou mapa. Na tela larga os dois ficam lado a lado. */
+  protected readonly vista = signal<'lista' | 'mapa'>('lista');
+  protected readonly largo = signal(false);
+  protected readonly aberta = signal<string | null>(null);
   protected readonly selecionado = signal<string | null>(null);
+  protected readonly filtro = signal<FiltroSituacao>('todas');
   protected readonly apagando = signal<string | null>(null);
+  protected readonly pendente = signal<{ o: Ocorrencia; status: Situacao; pergunta: string; campo: HTMLSelectElement } | null>(null);
 
-  private readonly filtradas = computed(() => {
-    const f = this.filtro();
-    return this.todas().filter((o) => f === 'todas' || (f === 'fila' ? o.status !== 'descartada' : o.status === f));
-  });
-  protected readonly focos = computed(() => agruparFocos(this.filtradas()));
-  protected readonly lista = computed(() => {
+  private readonly areas = computed(() => verFila(this.fila(), this.todas()));
+  protected readonly aVerificar = computed(() => this.areas().aVerificar);
+  protected readonly emAndamento = computed(() => this.areas().emAndamento);
+  protected readonly primeira = computed(() => this.aVerificar()[0] ?? null);
+  protected readonly depois = computed(() => this.aVerificar().slice(1));
+  private readonly abertas = computed(() => [...this.aVerificar(), ...this.emAndamento()]);
+  protected readonly simulados = computed(() => simulacao(this.abertas()));
+  protected readonly areaAberta = computed(() => this.abertas().find((a) => a.chave === this.aberta()) ?? null);
+  /** Ponto do mapa sem área aberta (só confirmadas ou descartadas): mostra os registros dele. */
+  protected readonly registrosDoPonto = computed(() => {
     const s = this.selecionado();
-    return s ? this.filtradas().filter((o) => chaveDoLocal(o) === s) : this.filtradas();
+    return s && !this.areaAberta() ? this.todas().filter((o) => chaveDoLocal(o) === s) : [];
   });
-  protected readonly aVerificar = computed(() => this.comRegistros(this.fila()?.a_verificar));
-  protected readonly emAndamento = computed(() => this.comRegistros(this.fila()?.em_andamento));
-  protected readonly confirmadas = computed(() => this.lista().filter((o) => o.status === 'confirmada_oficial'));
+  protected readonly temDetalhe = computed(() => !!this.areaAberta() || this.registrosDoPonto().length > 0);
+  protected readonly focos = computed(() => agruparFocos(this.todas()));
+  protected readonly nomes = computed(() => nomesPorLocal(this.abertas()));
   protected readonly posicoes = computed(() => {
-    if (this.filtro() !== 'fila') return null;
     const porLocal = new Map<string, number>();
-    for (const a of this.fila()?.a_verificar ?? []) {
+    for (const a of this.aVerificar()) {
       const local = chaveDoLocal(a);
-      // Um local pode ter uma área real e uma simulada: vale a que vem primeiro, e a lista já está em ordem.
       if (local && !porLocal.has(local)) porLocal.set(local, a.posicao!);
     }
     return porLocal;
   });
+  protected readonly confirmadas = computed(() => this.todas().filter((o) => o.status === 'confirmada_oficial'));
+  protected readonly porSituacao = computed(() => {
+    const f = this.filtro();
+    return this.todas().filter((o) => f === 'todas' || o.status === f);
+  });
   protected readonly vazio = computed(() => this.carregou() && this.todas().length === 0);
-  protected readonly temSimulado = computed(() => this.filtradas().some((o) => o.simulado));
-  protected readonly semLocal = computed(() => this.filtradas().filter((o) => o.lat === null).length);
+  protected readonly semLocal = computed(() => this.todas().filter((o) => o.lat === null).length);
+  protected readonly recarregar = () => this.carregar();
+
+  constructor() {
+    if (typeof matchMedia === 'function') {
+      const largura = matchMedia('(min-width: 60rem)');
+      this.largo.set(largura.matches);
+      const mudou = (e: MediaQueryListEvent) => this.largo.set(e.matches);
+      largura.addEventListener('change', mudou);
+      inject(DestroyRef).onDestroy(() => largura.removeEventListener('change', mudou));
+    }
+    this.carregar();
+  }
+
+  /** O detalhe fica na coluna da lista; no celular, com o mapa à vista, aparece embaixo do mapa. */
+  protected detalheNaLista(): boolean {
+    return this.largo() || this.vista() === 'lista';
+  }
 
   protected textoCurto(o: Ocorrencia): string {
     return TEXTO_RESULTADO[o.resultado].curto;
@@ -72,8 +113,12 @@ export class Focos {
     return o.sinais.map(rotuloSinal).join('; ').toLowerCase();
   }
 
-  constructor() {
-    this.carregar();
+  protected relatorioDa(a: AreaVista): string {
+    return a.itens.map((o) => montarRelatorio(o, null)).join('\n\n');
+  }
+
+  protected temNova(a: AreaVista): boolean {
+    return a.itens.some((o) => o.status === 'nova');
   }
 
   protected async carregar(): Promise<void> {
@@ -90,50 +135,91 @@ export class Focos {
     const chave = this.area();
     if (!chave || this.areaAplicada || !this.carregou()) return;
     this.areaAplicada = true;
-    const f = this.fila();
-    const alvo = [...(f?.a_verificar ?? []), ...(f?.em_andamento ?? [])].find((a) => a.chave === chave);
+    const alvo = this.abertas().find((a) => a.chave === chave);
     if (!alvo) return this.aviso.set('Essa área não está mais na fila. Veja abaixo a fila atual.');
-    const local = chaveDoLocal(alvo);
-    if (local) this.selecionado.set(local);
-    afterNextRender(
-      () => {
-        const el = document.getElementById(`area-${chave}`);
-        el?.scrollIntoView({ block: 'start' });
-        el?.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
+    this.abrir(alvo);
+  }
+
+  protected mostrar(vista: 'lista' | 'mapa'): void {
+    this.vista.set(vista);
+    // O Leaflet mede o mapa ao criar; escondido, ele mediu zero.
+    if (vista === 'mapa') afterNextRender(() => this.mapa()?.ajustar(), { injector: this.injector });
+  }
+
+  protected abrir(a: AreaVista): void {
+    this.aberta.set(a.chave);
+    this.selecionado.set(chaveDoLocal(a));
+    this.pendente.set(null);
+    this.focar('detalhe-titulo');
+  }
+
+  protected escolherNoMapa(local: string | null): void {
+    this.selecionado.set(local);
+    const area = local ? this.abertas().find((a) => chaveDoLocal(a) === local) : null;
+    this.aberta.set(area?.chave ?? null);
+    this.pendente.set(null);
+    if (local) this.focar('detalhe-titulo');
+  }
+
+  protected fechar(): void {
+    const chave = this.aberta();
+    this.aberta.set(null);
+    this.selecionado.set(null);
+    this.focar(chave && document.getElementById(`linha-${chave}`) ? `linha-${chave}` : 't-lista');
+  }
+
+  protected verificar(a: AreaVista): void {
+    this.verificacao.verificar(a, this.recarregar);
   }
 
   protected filtrar(valor: string): void {
-    this.filtro.set(valor as Filtro);
-    this.selecionado.set(null);
+    this.filtro.set(valor as FiltroSituacao);
   }
 
-  protected async mudar(o: Ocorrencia, campo: HTMLSelectElement): Promise<void> {
-    const nova = campo.value as Situacao;
+  protected escolherSituacao(o: Ocorrencia, campo: HTMLSelectElement): void {
+    const status = campo.value as Situacao;
+    const pergunta = PERGUNTA_ANTES[status];
+    if (pergunta) {
+      this.pendente.set({ o, status, pergunta, campo });
+      return;
+    }
+    this.pendente.set(null);
+    this.mudar(o, status, campo);
+  }
+
+  protected confirmar(): void {
+    const p = this.pendente();
+    if (!p) return;
+    this.pendente.set(null);
+    this.mudar(p.o, p.status, p.campo);
+  }
+
+  protected voltarSituacao(): void {
+    const p = this.pendente();
+    if (!p) return;
+    p.campo.value = p.o.status;
+    p.campo.focus();
+    this.pendente.set(null);
+  }
+
+  private async mudar(o: Ocorrencia, nova: Situacao, campo: HTMLSelectElement): Promise<void> {
     const deu = await this.tentar(async () => {
       await this.api.mudarSituacao(o.id, nova);
-      await this.buscar(); // mudar uma suspeita mexe na posição das outras
       this.aviso.set(`${o.municipio}: situação mudou para “${rotuloSituacao(nova)}”.`);
-      this.depoisDeMudar();
     });
+    await this.recarregarCalado(); // mudar um registro mexe na posição das outras áreas
     if (!deu) campo.value = o.status;
+    this.depoisDeMudar();
   }
 
   protected async apagar(o: Ocorrencia): Promise<void> {
     await this.tentar(async () => {
       await this.api.apagar(o.id);
-      await this.buscar();
       this.aviso.set(`Registro de ${o.municipio} apagado.`);
-      this.depoisDeMudar();
     });
+    await this.recarregarCalado();
     this.apagando.set(null);
-  }
-
-  /** No celular a lista fica acima do mapa: tocar num ponto filtra algo que está fora da tela. */
-  protected irParaLista(): void {
-    this.tituloLista()?.nativeElement.focus();
+    this.depoisDeMudar();
   }
 
   private sair(): void {
@@ -141,6 +227,7 @@ export class Focos {
     this.todas.set([]);
     this.fila.set(null);
     this.carregou.set(false);
+    this.aberta.set(null);
     this.selecionado.set(null);
   }
 
@@ -150,19 +237,35 @@ export class Focos {
     this.fila.set(fila);
   }
 
-  private comRegistros(areas: AreaFila[] = []): AreaComRegistros[] {
-    const visiveis = new Map(this.lista().map((o) => [o.id, o]));
-    return areas
-      .map((a) => ({ ...a, itens: a.registros.map((id) => visiveis.get(id)).filter((o) => o !== undefined) }))
-      .filter((a) => a.itens.length);
+  /** Recarrega sem apagar a mensagem de erro de quem chamou. */
+  private async recarregarCalado(): Promise<void> {
+    try {
+      await this.buscar();
+    } catch (e) {
+      if (ehAcessoNegado(e)) this.sair();
+    }
   }
 
   private depoisDeMudar(): void {
-    if (this.selecionado() && this.lista().length === 0) this.selecionado.set(null);
-    // O cartão pode ter mudado de grupo: sem isso, quem usa teclado voltaria ao topo da página.
+    // A área pode ter saído da fila (todos os registros encerrados): volta para a lista.
+    if (this.aberta() && !this.areaAberta()) {
+      this.aberta.set(null);
+      if (!this.registrosDoPonto().length) this.selecionado.set(null);
+    }
     afterNextRender(
       () => {
-        if (document.activeElement === document.body) this.tituloLista()?.nativeElement.focus();
+        if (document.activeElement === document.body) document.getElementById(this.temDetalhe() ? 'detalhe-titulo' : 't-lista')?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private focar(id: string): void {
+    afterNextRender(
+      () => {
+        const el = document.getElementById(id);
+        el?.scrollIntoView?.({ block: 'start' }); // ausente em alguns ambientes de teste
+        el?.focus({ preventScroll: true });
       },
       { injector: this.injector },
     );

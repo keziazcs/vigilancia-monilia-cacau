@@ -1,6 +1,6 @@
 {
   "model_name": "tf_efficientnet_b0.ns_jft_in1k",
-  "version": "20261222-1447",
+  "version": "20261228-1506",
   "classes": [
     "sadio",
     "monilia",
@@ -19,7 +19,7 @@
     0.224,
     0.225
   ],
-  "temperature": 0.7800354957580566,
-  "threshold_monilia": 0.26,
+  "temperature": 1.022918462753296,
+  "threshold_monilia": 0.35,
   "threshold_confidence": 0.6
 }

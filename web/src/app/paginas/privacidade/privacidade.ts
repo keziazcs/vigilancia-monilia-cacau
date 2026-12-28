@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/textos';
 
 /**
@@ -9,7 +8,6 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
  */
 @Component({
   selector: 'app-privacidade',
-  imports: [RouterLink],
   template: `
     <article class="pagina texto privacidade">
       <h1>Privacidade</h1>
@@ -26,6 +24,10 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
 
       <h2>Quais dados são tratados e para quê</h2>
       <dl>
+        <dt>Pedido de acesso</dt>
+        <dd>
+          Chega por e-mail, com nome, instituição e município. Esses dados são usados só para avaliar o pedido.
+        </dd>
         <dt>Conta do técnico</dt>
         <dd>
           E-mail, data de criação e um código calculado a partir da senha, que serve para conferi-la. A senha em si não fica
@@ -59,6 +61,11 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
         <dd>
           As imagens do mapa vêm do OpenStreetMap. Ao abrir um mapa, o seu navegador pede essas imagens a ele, que recebe o
           seu endereço de rede e a área mostrada.
+        </dd>
+        <dt>Rota</dt>
+        <dd>
+          O botão “Abrir rota” abre o Google Maps em outra aba com a região da área, arredondada em cerca de 1 km. A partir
+          daí vale a política de privacidade do Google. Nada é enviado ao Google se você não tocar no botão.
         </dd>
       </dl>
 
@@ -105,7 +112,6 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
         município e a data para localizá-lo. Técnicos também podem corrigir a situação ou apagar um registro na tela Focos.
       </p>
 
-      <p><a routerLink="/sobre">Como funciona</a></p>
     </article>
   `,
 })

@@ -1,103 +1,101 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Mapa } from '../../componentes/mapa';
+import { AvisoVerificacao, Verificacao } from '../../componentes/verificar';
 import { AcessoService } from '../../core/acesso.service';
 import { ApiService, ehAcessoNegado, mensagemDeErro } from '../../core/api.service';
+import { linkDeRota, nomesPorLocal, simulacao, verFila } from '../../core/areas';
 import { Fila, Ocorrencia } from '../../core/modelos';
 import { ServidorService } from '../../core/servidor.service';
-import { rotuloSituacao } from '../../core/textos';
-import { haQuantosDias } from '../../core/vigilancia';
+import { agruparFocos, chaveDoLocal, haQuantosDias } from '../../core/vigilancia';
 
-/** Painel do técnico: responde "o que eu faço agora?" com a fila e os registros que a API já devolve. */
+/** Painel do técnico: responde "o que eu faço agora?" com a primeira área da fila. A lista inteira fica em Focos. */
 @Component({
   selector: 'app-inicio',
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink, Mapa, AvisoVerificacao],
+  providers: [Verificacao],
   template: `
     <div class="pagina painel">
-      <section class="painel-principal" aria-labelledby="t-proxima">
-        <h1 id="t-proxima">Próxima área a verificar</h1>
-
-        @if (carregando()) {
-          <p class="carregando" role="status">
-            Carregando a fila…
-            @if (servidor.estado() === 'acordando') {
-              O servidor está acordando e pode levar cerca de 1 minuto.
-            }
-          </p>
-        } @else if (erro()) {
-          <div class="erro-bloco">
-            <p class="erro" role="alert">{{ erro() }}</p>
-            <button type="button" class="botao" (click)="carregar()">Tentar de novo</button>
-          </div>
-        } @else if (proxima(); as a) {
-          <div class="proxima">
-            <h2 class="fita fita-1">
-              <span class="numero">{{ a.posicao }}</span><span class="so-leitor">º lugar:&ngsp;</span><span class="nome">{{ a.municipio }}</span>
-            </h2>
-            @if (a.simulado) {
-              <p><span class="etiqueta">Simulado</span> Exemplo, não é caso real.</p>
-            }
-            <ul class="pontos" aria-label="Motivos desta posição">
-              @for (m of a.motivos; track m.texto) {
-                <li><strong>+{{ m.pontos }}</strong><span>{{ m.texto }}</span></li>
-              } @empty {
-                <li>Nenhum sinal marcado e nenhuma suspeita com sinais por perto.</li>
-              }
-            </ul>
-            <p class="ajuda">
-              {{ a.pontos }} {{ a.pontos === 1 ? 'ponto' : 'pontos' }}. Espera desde {{ a.esperando_desde | date: 'dd/MM' }}
-              ({{ haQuantosDias(a.esperando_desde) }}).
-            </p>
-            @if (a.lat === null) {
-              <p><strong>Sem localização.</strong> Confirme o local com quem registrou antes de sair.</p>
-            }
-            <div class="acoes">
-              <a class="botao escuro" routerLink="/focos" [queryParams]="{ area: a.chave }">Ver detalhes</a>
-            </div>
-          </div>
-        } @else if (registros().length) {
-          <p>Nenhuma área esperando verificação agora. As suspeitas registradas já estão em andamento ou foram encerradas.</p>
-        } @else {
-          <p>
-            Nenhuma suspeita registrada ainda. Ao registrar a primeira, ela aparece aqui com o motivo da posição na fila.
-          </p>
-        }
-
-        <div class="acao-fixa">
-          <a class="botao principal" routerLink="/registrar">Registrar suspeita</a>
+      @if (carregando() && !fila()) {
+        <h1 class="so-leitor">Início</h1>
+        <p class="carregando" role="status">
+          Carregando a fila…
+          @if (servidor.estado() === 'acordando') {
+            O servidor está acordando e pode levar cerca de 1 minuto.
+          }
+        </p>
+      } @else if (erro()) {
+        <h1 class="so-leitor">Início</h1>
+        <div class="erro-bloco">
+          <p class="erro" role="alert">{{ erro() }}</p>
+          <button type="button" class="botao" (click)="carregar()">Tentar de novo</button>
         </div>
-
-        @if (fila(); as f) {
-          <p class="resumo">
-            {{ f.a_verificar.length }} {{ f.a_verificar.length === 1 ? 'área' : 'áreas' }} a verificar ·
-            {{ f.em_andamento.length }} em andamento
-            @if (temSimulado()) {
-              <span class="etiqueta">Inclui simulados</span>
+      } @else {
+        <h1>{{ titulo() }}</h1>
+        @if (emAndamento() || simulados() === 'todos') {
+          <p class="situacao">
+            @if (emAndamento()) {
+              {{ emAndamento() }} em verificação.
+            }
+            @if (simulados() === 'todos') {
+              Exemplos simulados.
             }
           </p>
-          <p class="ajuda">A ordem vem de uma regra de pontos ainda sem validação em campo. Suspeita não é caso confirmado.</p>
         }
-      </section>
+      }
+      <app-aviso-verificacao [verificacao]="verificacao" [recarregar]="recarregar" />
 
-      @if (ultimos().length) {
-        <section class="painel-lado" aria-labelledby="t-ultimos">
-          <h2 id="t-ultimos">Últimos registros</h2>
-          <ul class="ultimos">
-            @for (o of ultimos(); track o.id) {
-              <li>
-                <span class="municipio">
-                  {{ o.municipio }}
-                  @if (o.simulado) {
-                    <span class="etiqueta">Simulado</span>
-                  }
-                </span>
-                <span>{{ o.criado_em | date: 'dd/MM/yyyy' }}</span>
-                <span>{{ situacao(o) }}</span>
-              </li>
+      <p class="acao-fixa"><a class="botao principal" routerLink="/registrar">Registrar suspeita</a></p>
+
+      @if (!erro() && primeira(); as a) {
+        <section class="primeira-area" aria-labelledby="t-primeira">
+          <h2 id="t-primeira">Verificar primeiro</h2>
+          <h3 class="cidade cidade-grande">
+            {{ a.nome }}
+            @if (a.simulado && simulados() === 'alguns') {
+              <span class="etiqueta">Simulado</span>
             }
-          </ul>
-          <a class="botao" routerLink="/focos">Ver todos em Focos</a>
+          </h3>
+          <p>{{ a.curto }}</p>
+          <p class="ajuda">
+            @let espera = haQuantosDias(a.esperando_desde);
+            {{ espera === 'hoje' ? 'Registrada hoje.' : 'Espera ' + espera + '.' }}
+            @if (a.lat === null) {
+              Sem localização.
+            }
+          </p>
+          @if (a.lat !== null) {
+            <app-mapa
+              class="mapa-pequeno"
+              rotulo="Mapa das áreas a verificar"
+              [focos]="focos()"
+              [posicoes]="posicoes()"
+              [nomes]="nomes()"
+              [aproximar]="pontoDaPrimeira()"
+              [selecionado]="localDaPrimeira()"
+              (selecionadoChange)="abrirNoMapa($event)"
+            />
+          }
+          <div class="acoes lado-a-lado-botoes">
+            <button type="button" class="botao escuro" [disabled]="verificacao.ocupado()" (click)="verificar()">
+              Vou verificar esta área
+            </button>
+            @if (rota(); as r) {
+              <a class="botao" [href]="r" target="_blank" rel="noopener">Abrir rota<span class="so-leitor"> (abre o Google Maps em outra aba)</span></a>
+            }
+            <a class="botao" routerLink="/focos" [queryParams]="{ area: a.chave }">Ver detalhes</a>
+          </div>
+          @if (rota()) {
+            <p class="ajuda">A rota leva à região aproximada, cerca de 1 km.</p>
+          }
         </section>
+        @if (mais()) {
+          <p><a class="link-forte" routerLink="/focos">{{ mais() === 1 ? 'Ver a outra área' : 'Ver as outras ' + mais() + ' áreas' }}</a></p>
+        }
+      }
+
+      @if (fila() && !erro() && registros().length) {
+        <p class="ajuda">A ordem vem de uma regra de pontos ainda sem validação em campo. Suspeita não é caso confirmado.</p>
       }
     </div>
   `,
@@ -107,6 +105,7 @@ export class Inicio {
   private readonly acesso = inject(AcessoService);
   private readonly router = inject(Router);
   protected readonly servidor = inject(ServidorService);
+  protected readonly verificacao = inject(Verificacao);
   protected readonly haQuantosDias = haQuantosDias;
 
   protected readonly fila = signal<Fila | null>(null);
@@ -114,21 +113,49 @@ export class Inicio {
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
 
-  protected readonly proxima = computed(() => this.fila()?.a_verificar[0] ?? null);
-  protected readonly ultimos = computed(() =>
-    [...this.registros()].sort((a, b) => b.criado_em.localeCompare(a.criado_em)).slice(0, 3),
-  );
-  protected readonly temSimulado = computed(() => {
-    const f = this.fila();
-    return !!f && [...f.a_verificar, ...f.em_andamento].some((a) => a.simulado);
+  private readonly areas = computed(() => verFila(this.fila(), this.registros()));
+  protected readonly primeira = computed(() => this.areas().aVerificar[0] ?? null);
+  /** Título com a situação: "4 áreas esperam verificação", tratando 1, 0 e nenhum registro. */
+  protected readonly titulo = computed(() => {
+    const n = this.areas().aVerificar.length;
+    if (n === 0) return this.registros().length ? 'Nenhuma área espera verificação' : 'Nenhuma suspeita registrada';
+    return n === 1 ? '1 área espera verificação' : `${n} áreas esperam verificação`;
   });
+  protected readonly mais = computed(() => Math.max(0, this.areas().aVerificar.length - 1));
+  protected readonly emAndamento = computed(() => this.areas().emAndamento.length);
+  protected readonly simulados = computed(() => simulacao([...this.areas().aVerificar, ...this.areas().emAndamento]));
+  protected readonly rota = computed(() => (this.primeira() ? linkDeRota(this.primeira()!) : null));
+  protected readonly pontoDaPrimeira = computed(() => {
+    const a = this.primeira();
+    return a && a.lat !== null && a.lon !== null ? { lat: a.lat, lon: a.lon } : null;
+  });
+  protected readonly localDaPrimeira = computed(() => (this.primeira() ? chaveDoLocal(this.primeira()!) : null));
+  protected readonly focos = computed(() => agruparFocos(this.registros().filter((o) => o.status !== 'descartada')));
+  protected readonly nomes = computed(() => nomesPorLocal([...this.areas().aVerificar, ...this.areas().emAndamento]));
+  protected readonly posicoes = computed(() => {
+    const porLocal = new Map<string, number>();
+    for (const a of this.areas().aVerificar) {
+      const local = chaveDoLocal(a);
+      if (local && !porLocal.has(local)) porLocal.set(local, a.posicao!);
+    }
+    return porLocal;
+  });
+  protected readonly recarregar = () => this.carregar();
 
   constructor() {
     this.carregar();
   }
 
-  protected situacao(o: Ocorrencia): string {
-    return rotuloSituacao(o.status);
+  protected verificar(): void {
+    const a = this.primeira();
+    if (a) this.verificacao.verificar(a, this.recarregar);
+  }
+
+  /** Tocar num ponto do mapa pequeno abre a área em Focos. */
+  protected abrirNoMapa(local: string | null): void {
+    const areas = [...this.areas().aVerificar, ...this.areas().emAndamento];
+    const area = local ? areas.find((a) => chaveDoLocal(a) === local) : null;
+    if (area) this.router.navigate(['/focos'], { queryParams: { area: area.chave } });
   }
 
   protected async carregar(): Promise<void> {

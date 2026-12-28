@@ -1,5 +1,10 @@
 import { ResultadoRegistro, Sinal, Situacao } from './modelos';
 
+/** Nome do aplicativo: cabeçalho e título das abas. O index.html repete o nome, e um teste confere que é o mesmo. */
+export const NOME_APP = 'FitoRonda';
+/** Aparece só no login, junto do nome. */
+export const SUBTITULO_APP = 'Vigilância da monilíase do cacau';
+
 /** Mude a versão sempre que mudar o texto de consentimento em suspeita.html: ela é gravada com o registro. */
 export const VERSAO_CONSENTIMENTO = 'v2-2026-12';
 
@@ -16,12 +21,15 @@ export const HOSPEDAGEM = {
 };
 
 // Regra do projeto: "sinais compatíveis", nunca "detectada"; "sadio" nunca aparece como garantia.
-export const TEXTO_RESULTADO: Record<ResultadoRegistro, { titulo: string; explicacao: string; curto: string }> = {
+// `leitura` é o que aparece em "O app leu" no passo 3; sem ela, vale `curto`.
+export const TEXTO_RESULTADO: Record<ResultadoRegistro, { titulo: string; explicacao: string; curto: string; leitura?: string }> = {
   suspeita_monilia: {
-    titulo: 'A foto tem sinais que podem ser de monilíase',
+    // É um aviso para conferir, não uma chance alta: 40,9% dos sadios com foto inteira (ml/RESULTADOS.md).
+    titulo: 'Alerta: confira o fruto de perto',
     explicacao:
-      'Isso não confirma a doença. Outras doenças, como a podridão-parda, podem parecer com ela. Só a análise oficial confirma.',
+      'A foto parece ter sinais de monilíase, mas isso não confirma a doença. O alerta erra bastante: nos testes, cerca de 3 em cada 10 frutos sadios também receberam este aviso.',
     curto: 'Sinais compatíveis com monilíase',
+    leitura: 'Possível monilíase',
   },
   podridao_parda: {
     titulo: 'A foto tem sinais parecidos com podridão-parda',

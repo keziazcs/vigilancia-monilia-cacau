@@ -4,16 +4,17 @@
 > num mapa simples e orienta o técnico a acionar o canal oficial de defesa agropecuária. Não confirma a doença, não
 > prescreve defensivo e não notifica a Adab sozinho.
 
-Usuário principal: o técnico de campo. Posicionamento e regras de organização: [ARQUITETURA.md](ARQUITETURA.md).
+O aplicativo se chama **FitoRonda** (nome em `web/src/app/core/textos.ts`, `NOME_APP`). Usuário principal: o técnico de campo. Posicionamento e regras de organização: [ARQUITETURA.md](ARQUITETURA.md).
 
 ## O que o sistema faz
 
 | Tela | Acesso | Função |
 |---|---|---|
-| Entrar (`/`) | aberta | Primeira tela: frase do app, login por e-mail e senha e contato para pedir acesso; sem cadastro aberto |
-| Início (`/inicio`) | com login | Painel do técnico: próxima área a verificar e o motivo, contagens da fila, últimos 3 registros e o botão Registrar suspeita |
-| Registrar | com login | Foto, triagem pelo modelo, sinais vistos, localização arredondada (~1 km) e relatório para a defesa agropecuária |
-| Focos | com login | Fila de verificação, mapa (Leaflet/OpenStreetMap) e acompanhamento da situação de cada suspeita |
+| Entrar (`/`) | aberta | Primeira tela: nome e subtítulo, frase do app, login por e-mail e senha e link para pedir acesso; sem cadastro aberto |
+| Solicitar acesso (`/acesso`) | aberta | Como pedir conta ou nova senha por e-mail, informando nome, instituição e município |
+| Início (`/inicio`) | com login | Título com quantas áreas esperam verificação, quantas estão em verificação, o botão Registrar suspeita e "Verificar primeiro": motivo, espera, mapa pequeno, "Vou verificar esta área", "Abrir rota" e "Ver detalhes" |
+| Registrar | com login | 4 passos (foto, sinais vistos, leitura do modelo, local arredondado em ~1 km) e, depois, posição na fila e relatório para enviar à Adab |
+| Focos | com login | "Áreas a verificar": "Verificar primeiro" e "Depois", mapa (Leaflet/OpenStreetMap), detalhes de cada área com as 4 etapas, rota e situação de cada registro |
 | Como funciona | aberta | Três passos de uso, "Por que agir cedo" com fontes oficiais, limites do modelo |
 | Privacidade | aberta | Dados tratados, finalidade, prazo de guarda (12 meses, exclusão manual), quem acessa e como pedir mudanças |
 
@@ -30,7 +31,7 @@ Usuário principal: o técnico de campo. Posicionamento e regras de organizaçã
 ```
 api/          backend FastAPI: triagem (ONNX), orientação (RAG), login e registro de suspeitas com fila
   knowledge/  base do RAG: 15 documentos oficiais, com URL e data de acesso (lista em knowledge/README.md)
-  models/     cacau_classifier.onnx + model_meta.json (modelo treinado, versão 20261222-1447)
+  models/     cacau_classifier.onnx + model_meta.json (modelo treinado, versão 20261228-1506)
 web/          front Angular 22: Início, Entrar, Registrar, Focos (fila e mapa) e Como funciona
 ml/           treino, avaliação, RESULTADOS.md e MODEL_CARD.md
 docs/
@@ -80,7 +81,7 @@ Contas de técnico (a senha é pedida no terminal; repetir `salvar` troca a senh
 ```
 
 Conferência: abra http://localhost:8000/health. Com o modelo treinado em `api/models/`, a resposta traz
-`"modelo_dummy": false` e `"versao_modelo": "20261222-1447"`. Se aparecer `"modelo_dummy": true`, o `.onnx` não foi
+`"modelo_dummy": false` e `"versao_modelo": "20261228-1506"`. Se aparecer `"modelo_dummy": true`, o `.onnx` não foi
 encontrado e a API está com o modelo de teste, que responde sempre "incerto". Documentação interativa: http://localhost:8000/docs.
 
 ### Terminal 2: front (http://localhost:4200)
@@ -117,7 +118,7 @@ não ponha chave nem senha neles.
 
 ## Modelo
 
-EfficientNet-B0 com três classes (sadio, monilíase, podridão-parda), limiar de monilíase 0,26 e "incerto" abaixo de
+EfficientNet-B0 com três classes (sadio, monilíase, podridão-parda), treinado com recortes e fotos inteiras (versão 20261228-1506), limiar de monilíase 0,35 (D17) e "incerto" abaixo de
 0,60 de confiança. Métricas, limitações e intervalos de confiança: [ml/RESULTADOS.md](ml/RESULTADOS.md) e
 [ml/MODEL_CARD.md](ml/MODEL_CARD.md). Limitações principais: nenhuma imagem de treino é da Bahia; em lugar novo, o modelo
 acusa muitos frutos sadios e confunde podridão-parda com monilíase; ele não reconhece fotos que não são de fruto de cacau.
@@ -127,7 +128,7 @@ O teste `api/tests/test_preprocess_parity.py` compara o pré-processamento da AP
 
 ## Status
 
-Ver [docs/qg/PAINEL.md](docs/qg/PAINEL.md). Entrega: 27/12/2026.
+Ver [docs/qg/PAINEL.md](docs/qg/PAINEL.md). Entrega: 28/12/2026.
 
 ## Autora
 

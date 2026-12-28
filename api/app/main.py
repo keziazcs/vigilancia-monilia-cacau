@@ -1,6 +1,6 @@
 """API de triagem fitossanitária do cacau por foto (FastAPI).
 
-Rodar localmente:  uvicorn app.main:app --reload --port 8000   (a partir da pasta backend/)
+Rodar localmente:  uvicorn app.main:app --reload --port 8000   (a partir da pasta api/)
 """
 from __future__ import annotations
 

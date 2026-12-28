@@ -1,68 +1,479 @@
 
 == login @ 360px  (URL /)
-  login sem rolar a 740px de altura: botão Entrar termina em 507 px (janela 740)
-  login sem rolar a 640px de altura: botão Entrar termina em 507 px (janela 640)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
-  Tab: Ir para o conteúdo → Vigilância da Monilíase → Como funciona → Entrar → email → senha → INPUT → Entrar → keziasilvaest@gmail.com
+  botões laranja: 1 Entrar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  Tab: Ir para o conteúdo → FitoRonda → email → senha → INPUT → Entrar → Solicitar acesso ou nova sen
+  título da aba: Solicitar acesso · FitoRonda
 
-== inicio @ 360px  (URL /inicio)
+== acesso @ 360px  (URL /acesso)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
-  Tab: Ver detalhes → Registrar suspeita → Ver todos em Focos → Privacidade → Ir para o conteúdoVigilância [SEM FOCO VISÍVEL] → Ir para o conteúdo → Vigilância da Monilíase → Início → Registrar → Focos → Como funciona
+  botões laranja: 1 Escrever e-mail
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
 == como-funciona @ 360px  (URL /sobre)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
 == privacidade @ 360px  (URL /privacidade)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
-== focos @ 360px  (URL /focos)
+== inicio @ 360px  (URL /inicio)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Tab: Ir para o conteúdo → FitoRonda → Sair → Registrar suspeita → 134+−© Colaboradores do Open → 1 → Ilhéus: 2 registros → 3 → Camacan: 1 registro
 
-== Ver detalhes @ 360px: href /focos?area=-14.79,-39.05%7Csimulado → /focos?area=-14.79,-39.05%7Csimulado; foco em #area--14.79,-39.05|simulado; aviso de filtro: true; marcador selecionado: true
+== focos-lista @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  linhas Depois: 2 º Uruçuca Mancha oleosa Simulado Sem localização › | 3 º Itabuna, área B Deformação Simulado › | 4 º Itabuna, área A Suspeita por perto Simulado › |  | 
+  aria-pressed Mapa: true; mapa com tamanho: 360px
+
+== focos-mapa @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  toque num ponto: detalhe embaixo do mapa: true
+
+== focos-detalhe @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  topo durante os passos: Registrar suspeita Cancelar
+
+== registrar-1-foto @ 360px  (URL /registrar)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Tirar foto
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+
+== registrar-1-foto-escolhida @ 360px  (URL /registrar)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+  foco após trocar de passo: t-passo
+  passo 3 sem sinal: "Alerta: confira o fruto de perto" / app leu: "Possível monilíase"
+
+== registrar-3-sem-sinal @ 360px  (URL /registrar?passo=3)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar para o local
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+  Tab: Voltar e marcar um sinal → Detalhes técnicos → Tirar uma dúvida → Continuar para o local → Terminar sem registrar → Como funciona → Privacidade → Ir para o conteúdoRegistrar  [SEM FOCO VISÍVEL]
+
+== registrar-2-sinais @ 360px  (URL /registrar?passo=2)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+
+== registrar-3-com-sinal @ 360px  (URL /registrar?passo=3)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar para o local
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+  Voltar: ?passo=2; sinais mantidos: 2
+
+== registrar-4-local @ 360px  (URL /registrar?passo=4)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 185px, static
+
+== depois-de-registrar @ 360px  (URL /registrar?passo=4)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Compartilhar relatório
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+apagado registro de teste occ_668efdc3e990: HTTP 204
 
 == login @ 1280px  (URL /)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 1 Entrar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  título da aba: Solicitar acesso · FitoRonda
 
-== inicio @ 1280px  (URL /inicio)
+== acesso @ 1280px  (URL /acesso)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 1 Escrever e-mail
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
 == como-funciona @ 1280px  (URL /sobre)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
 == privacidade @ 1280px  (URL /privacidade)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
 
-== focos @ 1280px  (URL /focos)
+== inicio @ 1280px  (URL /inicio)
   rolagem lateral: 0px 
   texto < 17px: nenhum
   contraste abaixo de AA: nenhum
-  texto 200%: rolagem lateral 0px 
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
 
-== Ver detalhes @ 1280px: href /focos?area=-14.79,-39.05%7Csimulado → /focos?area=-14.79,-39.05%7Csimulado; foco em #area--14.79,-39.05|simulado; aviso de filtro: true; marcador selecionado: true
+== focos-lista @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  linhas Depois: 2 º Uruçuca Mancha oleosa Simulado Sem localização › | 3 º Itabuna, área B Deformação Simulado › | 4 º Itabuna, área A Suspeita por perto Simulado › |  | 
+
+== focos-mapa @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+
+== focos-detalhe @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  topo durante os passos: Registrar suspeita Cancelar
+
+== registrar-1-foto @ 1280px  (URL /registrar)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Tirar foto
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+
+== registrar-1-foto-escolhida @ 1280px  (URL /registrar)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  foco após trocar de passo: t-passo
+  passo 3 sem sinal: "Alerta: confira o fruto de perto" / app leu: "Possível monilíase"
+
+== registrar-3-sem-sinal @ 1280px  (URL /registrar?passo=3)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar para o local
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+
+== registrar-2-sinais @ 1280px  (URL /registrar?passo=2)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+
+== registrar-3-com-sinal @ 1280px  (URL /registrar?passo=3)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Continuar para o local
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Voltar: ?passo=2; sinais mantidos: 2
+
+== registrar-4-local @ 1280px  (URL /registrar?passo=4)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+
+== depois-de-registrar @ 1280px  (URL /registrar?passo=4)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Compartilhar relatório
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+apagado registro de teste occ_24ffa288f2f3: HTTP 204
+
+# Acabamentos de 28/12: Login, Solicitar acesso, Início e Focos
+
+== login @ 360px  (URL /)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Entrar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  "FitoRonda" na tela: 1 vez(es); subtítulo antes da frase: Vigilância da monilíase do cacau / true
+
+== acesso @ 360px  (URL /acesso)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Escrever e-mail
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  e-mail no texto da página: 1 vez(es); "Endereço:": false
+
+== inicio @ 360px  (URL /inicio)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Início: cidade "Itacaré" 32px · título da seção 22px · espera: "Registrada hoje."
+
+== focos-lista @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Focos: cidade "Itacaré" 32px · título da seção 20px
+  municípios na tela: Itacaré | Uruçuca | Itabuna, área B | Itabuna, área A | 
+
+== focos-mapa-ponto @ 360px: detalhe do ponto aberto: true
+
+== focos-detalhe @ 360px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: visível
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: topo em 0px
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Situação: ao lado (26px) Registrada | ao lado (26px) Comunicada à Adab | ao lado (26px) Em verificação no campo | ao lado (51px) Encerrada, por laudo oficial ou descarte
+  Situação com texto 200%: ao lado (153px) Registrada | ao lado (102px) Comunicada à Adab | ao lado (153px) Em verificação no campo | ao lado (204px) Encerrada, por laudo oficial ou descarte
+
+== login @ 1280px  (URL /)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Entrar
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  "FitoRonda" na tela: 1 vez(es); subtítulo antes da frase: Vigilância da monilíase do cacau / true
+
+== acesso @ 1280px  (URL /acesso)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Escrever e-mail
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 70px, static
+  e-mail no texto da página: 1 vez(es); "Endereço:": false
+
+== inicio @ 1280px  (URL /inicio)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 1 Registrar suspeita
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Início: cidade "Itacaré" 32px · título da seção 22px · espera: "Registrada hoje."
+
+== focos-lista @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Focos: cidade "Itacaré" 32px · título da seção 20px
+  municípios na tela: Itacaré | Uruçuca | Itabuna, área B | Itabuna, área A | 
+
+== focos-mapa-ponto @ 1280px: detalhe do ponto aberto: true
+
+== focos-detalhe @ 1280px  (URL /focos)
+  rolagem lateral: 0px 
+  texto < 17px: nenhum
+  contraste abaixo de AA: nenhum
+  botões laranja: 0 
+  alvos < 44px: nenhum
+  barra de baixo: oculta
+  cabeçalho: 52px, centros em 26 px
+  fixo ao rolar: página curta
+  texto 200%: rolagem lateral 0px ; cabeçalho 77px, static
+  Situação: ao lado (26px) Registrada | ao lado (26px) Comunicada à Adab | ao lado (26px) Em verificação no campo | ao lado (26px) Encerrada, por laudo oficial ou descarte
+  Situação com texto 200%: ao lado (51px) Registrada | ao lado (51px) Comunicada à Adab | ao lado (51px) Em verificação no campo | ao lado (102px) Encerrada, por laudo oficial ou descarte

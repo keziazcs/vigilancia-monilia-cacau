@@ -27,14 +27,21 @@ describe('Acesso', () => {
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
-  it('sem sessão, / mostra a frase do app, o formulário e os links abertos', async () => {
+  it('sem sessão, / mostra o subtítulo (o nome fica só no cabeçalho), a frase centralizada, o formulário e o link para pedir acesso', async () => {
     const tela = await RouterTestingHarness.create('/');
     const el = tela.routeNativeElement!;
     expect(url()).toBe('/');
     expect(el.querySelector('h1')!.textContent).toContain('saiba qual área verificar primeiro');
     expect(el.querySelector('#email')).not.toBeNull();
-    const links = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(expect.arrayContaining(['/sobre', '/privacidade', 'mailto:keziasilvaest@gmail.com']));
+    expect(el.textContent).not.toContain('FitoRonda');
+    // Subtítulo acima da frase principal.
+    const subtitulo = el.querySelector('.subtitulo-login')!;
+    expect(subtitulo.textContent!.trim()).toBe('Vigilância da monilíase do cacau');
+    expect(subtitulo.compareDocumentPosition(el.querySelector('h1')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(el.textContent).toContain('Acesso só para técnicos autorizados.');
+    // Como funciona e Privacidade ficam só no rodapé: a página não repete esses destinos.
+    const links = [...el.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]);
+    expect(links).toEqual([['/acesso', 'Solicitar acesso ou nova senha']]);
   });
 
   it('com sessão, / e /entrar levam ao início', async () => {

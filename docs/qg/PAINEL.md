@@ -1,6 +1,6 @@
 # PAINEL — status do projeto
 
-_Atualizado em: 26/12/2026, 23h10 (revisão de UI/UX do front)_
+_Atualizado em: 28/12/2026 (troca do modelo, D17)_
 
 ## Onde estamos
 - Posicionamento aprovado (D2): vigilância precoce da monilíase, usuário principal técnico de campo, mapa simples obrigatório. Comparação com LLM fora do escopo (D6).
@@ -19,8 +19,24 @@ _Atualizado em: 26/12/2026, 23h10 (revisão de UI/UX do front)_
 - Login em `/`, painel do técnico em `/inicio`, Privacidade em `/privacidade`, Como funciona com três passos e "Por que agir cedo" com fontes oficiais.
 - Front: 20 de 20 testes em 5 arquivos; `ng build` sem erro. Em 360 e 1280 px, inclusive com texto em 200%: sem rolagem lateral, nenhum texto abaixo de 17px, nenhum contraste abaixo de AA na checagem automática. Capturas e relatório em `evidencias/ui/`.
 
+### Novo visual do front em 28/12 (D15)
+- Barra de baixo no celular; Focos e Início com "Comece por aqui" e lista "Depois"; nome com letra para município com mais de uma área; "Vou verificar esta área" com Desfazer; "Abrir rota" (Google Maps, região de ~1 km); Registrar em 4 passos.
+- Conferência de 28/12, depois das correções (troca de foto durante a análise, "Terminar sem registrar" e "Cancelar" indo ao Início, sinal marcado valendo mais que foto sem alerta, "Não, voltar" em Focos): front com 49 de 49 testes em 8 arquivos e `ng build` sem erro nem aviso; API com 117 aprovados e 1 pulado. Saídas em `evidencias/testes/`.
+- Em 360 e 1280 px, inclusive com texto em 200%: sem rolagem lateral, nenhum texto abaixo de 17px, contraste AA, alvos de 44px ou mais, no máximo um botão laranja por tela. Capturas novas e relatório em `evidencias/ui/`.
+
+### Ajuste de interface em 28/12 (D16)
+- Nome FitoRonda em `NOME_APP`; cabeçalho fixo de 52px; Como funciona e Privacidade só no rodapé; página `/acesso`; Início com título de situação e "Verificar primeiro"; alerta da foto como aviso para conferir.
+- Front: 54 de 54 testes em 10 arquivos; `ng build` sem erro nem aviso. Em 360 e 1280 px, inclusive com texto em 200%: sem rolagem lateral, nenhum texto abaixo de 17px, contraste AA, alvos de 44px ou mais, no máximo um botão laranja por tela. Capturas e relatório em `evidencias/ui/`.
+
+### Troca do modelo em 28/12 (D17)
+- Modelo local trocado pela versão `20261228-1506`, limiar de monilíase 0,35. Com foto inteira: recall 97,0% e 29,5% dos sadios acusados na Colômbia; 51,1% dos sadios acusados no Peru (`ml/RESULTADOS.md`).
+- API local: `/health` respondeu `modelo_dummy: false`, versão `20261228-1506`, `rag_pronto: true`. API com 117 aprovados e 1 pulado; front com 54 de 54 testes em 10 arquivos; `ng build` sem erro. Saídas em `evidencias/testes/`.
+
+### API publicada
+- A API está publicada em `https://vigilancia-moniliase-api.onrender.com`, com o modelo real: em 28/12/2026, 10h10, `/health` respondeu `modelo_dummy: false`, versão `20261222-1447`, e `rag_pronto: true`. Essa resposta é da versão antiga: a publicada só muda depois do envio ao GitHub e do deploy no Render.
+
 ### Pendente
-- **Publicar API e front (M8).** `web/src/environments/environment.ts` ainda aponta para `https://SUA-API.onrender.com`. Em produção: `DATABASE_URL`, `ALLOWED_ORIGINS`, `DEMO_EMAIL` e `DEMO_SENHA` próprios.
+- **Front (M8).** A API está publicada (ver abaixo) e `web/src/environments/environment.ts` aponta para ela. A publicação do front não foi conferida aqui: falta confirmar a URL dele e se `ALLOWED_ORIGINS` da API inclui essa URL. Em produção: `DATABASE_URL`, `ALLOWED_ORIGINS`, `DEMO_EMAIL` e `DEMO_SENHA` próprios.
 - Confirmar os canais oficiais exibidos em `web/src/app/core/textos.ts` antes de publicar (ver `web/README.md`, seção Pendente).
 - Rascunho do documento em `docs/pdf/`: mantido; a versão final ainda vai chegar.
 - PDF ABNT com as evidências; vídeo de backup da demo; `docker build` não testado; teste de paridade (T3).
@@ -31,12 +47,12 @@ _Atualizado em: 26/12/2026, 23h10 (revisão de UI/UX do front)_
 | Repositório criado e QG no ar | 21/12 22h | ⏳ repositório a cargo da Kézia |
 | Dataset curado + treino disparado | 21/12 22h | ✅ treino concluído em 22/12 |
 | **Gate do modelo** | 22/12 22h | ⚠️ modelo entregue; recall de monilíase no teste 93,1%, abaixo da meta de 95%; limiar aprovado (D7) |
-| API pública | 23/12 12h | ❌ não publicada |
-| App ponta a ponta publicado | 23/12 18h | ❌ funciona só localmente |
+| API pública | 23/12 12h | ✅ publicada, com o modelo real (conferido em 28/12) |
+| App ponta a ponta publicado | 23/12 18h | ⚠️ API publicada; front não conferido |
 | Congelamento de código | 26/12 22h | ⚠️ código novo instalado às 22h30 |
 | Envio no AVA | 27/12 14h (limite 18h) | — |
 
 ## 🔴 Urgente agora
-1. Publicar API e front e trocar a URL em `web/src/environments/environment.ts`.
+1. Confirmar a publicação do front e o `ALLOWED_ORIGINS` da API com a URL dele.
 2. Levar as evidências de `evidencias/` e os números de `ml/RESULTADOS.md` para o PDF.
 3. Vídeo de backup da demo (R5).

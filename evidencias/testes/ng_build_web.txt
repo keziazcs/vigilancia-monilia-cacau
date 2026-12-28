@@ -1,22 +1,30 @@
+
+> web@0.0.0 build
+> ng build
+
 ❯ Building...
 ✔ Building...
 Initial chunk files | Names         |  Raw size | Estimated transfer size
-main-4SSCSXBR.js    | main          | 295.33 kB |                80.03 kB
-styles-F5CH3VKJ.css | styles        |  23.67 kB |                 5.29 kB
+main-OSU6TGLF.js    | main          | 305.86 kB |                83.45 kB
+styles-GP5VLWR7.css | styles        |  30.55 kB |                 6.38 kB
 
-                    | Initial total | 319.00 kB |                85.32 kB
+                    | Initial total | 336.41 kB |                89.83 kB
 
 Lazy chunk files    | Names         |  Raw size | Estimated transfer size
-chunk--q7g_peM.js   | leaflet-src   | 149.59 kB |                37.65 kB
-chunk-u5E8jmW0.js   | suspeita      |  22.50 kB |                 7.14 kB
-chunk-ExYRl5lR.js   | focos         |  15.06 kB |                 4.81 kB
-chunk-CFeiuJaH.js   | -             |   7.02 kB |                 3.22 kB
-chunk-ChARPulN.js   | sobre         |   3.51 kB |                 1.52 kB
-chunk-CzWyLCsG.js   | inicio        |   2.77 kB |                 1.24 kB
-chunk-C2mJumJY.js   | -             |   2.46 kB |                 1.07 kB
-chunk-CXX3sZDX.js   | entrar        | 980 bytes |               980 bytes
+chunk-CpiDB_WX.js   | leaflet-src   | 149.59 kB |                37.67 kB
+chunk-RR4FmXqy.js   | suspeita      |  28.66 kB |                 8.92 kB
+chunk-DV2YFC1k.js   | focos         |  22.27 kB |                 6.71 kB
+chunk-COrq73s3.js   | inicio        |   6.67 kB |                 2.55 kB
+chunk-Dk98RevG.js   | -             |   6.10 kB |                 2.79 kB
+chunk-DCoSGKmM.js   | privacidade   |   5.55 kB |                 2.28 kB
+chunk-BuDqCTzl.js   | sobre         |   4.94 kB |                 2.13 kB
+chunk-Ccu0vK3t.js   | -             |   2.73 kB |                 1.17 kB
+chunk-BxOFM_1I.js   | -             |   2.46 kB |                 1.07 kB
+chunk-70OtaKm1.js   | -             |   2.11 kB |                 1.03 kB
+chunk-CGAC7ddn.js   | entrar        |   1.01 kB |                 1.01 kB
+chunk-DxTJH4az.js   | acesso        |   1.00 kB |                 1.00 kB
 
-Application bundle generation complete. [3.424 seconds] - 2026-12-27T01:33:23.106Z
+Application bundle generation complete. [3.540 seconds] - 2026-12-28T19:23:00.865Z
 
 Output location: C:\Users\kezia\Downloads\projeto-cacau\web\dist\web
 

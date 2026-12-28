@@ -1,10 +1,10 @@
 @import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
 @import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
-@import '@fontsource/sofia-sans-extra-condensed/latin-900.css';
 
-/* Direção "Fita de marcação": cada área da fila é uma fita como as usadas para marcar plantas em campo.
-   Uso sob sol: texto escuro sobre laranja, contraste alto, alvos grandes, cantos retos.
-   Tipografia: Atkinson Hyperlegible Next em todo o texto; Sofia Sans Extra Condensed só no número e no município das fitas.
+/* Uso sob sol: verde-escuro sobre branco, contraste alto, alvos de 44px ou mais, cantos retos, sem sombra.
+   Laranja só para: ação principal (um botão por tela), item selecionado (o ponto escolhido no mapa) e etapa concluída.
+   Sem etiqueta em forma de fita ou pílula, sem sombra, degradê ou animação.
+   Tipografia: Atkinson Hyperlegible Next em tudo; nome de cidade em negrito escuro, nunca sobre laranja.
    Nenhum texto abaixo de 17px (1.0625rem). */
 :root {
   color-scheme: light;
@@ -19,10 +19,10 @@
   --fundo-erro: #fbe3e1;
   --margem: 1.25rem;
   --largura: 74.5rem;
-  --ponta: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%);
   --texto: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --fita: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
   --pequeno: 1.0625rem;
+  --topo: 3.25rem; /* 52px: altura máxima do cabeçalho */
+  --linha: #c9d6cf;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -53,23 +53,39 @@ router-outlet + * { display: block; }
 .pular { position: absolute; inset-block-start: -4rem; background: var(--papel); padding: .75rem 1rem; z-index: 2000; }
 .pular:focus { inset-block-start: 0; }
 
-.topo { background: var(--tinta); color: #fff; }
-.topo-dentro { max-inline-size: var(--largura); margin-inline: auto; padding: .25rem var(--margem) 0; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2rem; }
+/* Cabeçalho fixo ao rolar, em uma linha, com até 52px (--topo). Com janela baixa ou texto muito ampliado, volta a rolar. */
+html { scroll-padding-block-start: calc(var(--topo) + .5rem); }
+.topo { position: sticky; inset-block-start: 0; z-index: 1200; background: var(--tinta); color: #fff; }
+.topo-dentro { max-inline-size: var(--largura); margin-inline: auto; padding: .25rem var(--margem); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1.5rem; }
+/* "topo-solto" vem de app.ts quando o cabeçalho quebra em mais de uma linha (texto muito ampliado). */
+html.topo-solto { scroll-padding-block-start: 0; }
+html.topo-solto .topo { position: static; }
+@media (max-height: 30em) {
+  html { scroll-padding-block-start: 0; }
+  .topo { position: static; }
+}
 .topo a, .topo button { color: #fff; text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center; }
 .topo :focus-visible { outline-color: var(--fita-1); outline-offset: -3px; }
-.marca { font-weight: 700; font-size: 1.125rem; }
+.marca { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
 .topo nav { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 4vw, 1.5rem); }
-.topo nav a, .topo nav button { border: solid transparent; border-width: 5px 0; }
+.topo nav a, .topo-dentro > button, .topo nav button { border: solid transparent; border-width: 5px 0; min-inline-size: 44px; justify-content: center; }
 .topo button { padding: 0; background: none; font: inherit; cursor: pointer; }
 .topo nav :hover { border-block-end-color: #fff; }
 .topo nav a.ativo { border-block-end-color: var(--fita-1); font-weight: 700; }
+/* Celular com sessão: atalhos na barra de baixo; no topo fica só o nome e "Sair". */
+.so-largo { display: none !important; }
+.barra { position: sticky; inset-block-end: 0; z-index: 1100; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr)); background: var(--tinta); padding-block-end: env(safe-area-inset-bottom); }
+.barra a { display: flex; align-items: center; justify-content: center; min-block-size: 3.5rem; padding: .25rem .375rem; border-block-start: 4px solid transparent; color: #fff; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.barra a.ativo { border-block-start-color: var(--fita-1); font-weight: 700; }
+.barra :focus-visible { outline-color: var(--fita-1); outline-offset: -4px; }
 .rodape { background: var(--tinta); color: #fff; }
 .rodape-dentro { max-inline-size: var(--largura); margin: 0 auto; padding: 1rem var(--margem); }
-.rodape p { margin: 0 0 .5rem; }
+.rodape p { margin: 0 0 .25rem; }
+.rodape-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; list-style: none; padding: 0; margin: 0; }
 .rodape a { color: #fff; font-weight: 700; display: inline-flex; align-items: center; min-block-size: 44px; }
 .rodape :focus-visible { outline-color: var(--fita-1); }
 
-.faixa { margin: 0; padding: .625rem max(var(--margem), calc((100vw - var(--largura)) / 2 + var(--margem))); background: var(--fita-3); }
+.faixa { margin: 0; padding: .625rem max(var(--margem), calc((100vw - var(--largura)) / 2 + var(--margem))); background: var(--campo); }
 .faixa-erro { background: var(--fundo-erro); }
 
 /* Controles */
@@ -96,25 +112,17 @@ fieldset { border: 0; padding: 0; margin: 1.5rem 0; min-inline-size: 0; }
 legend { padding: 0; margin-block-end: .5rem; font-size: 1.25rem; line-height: 1.2; }
 .marcar { display: flex; align-items: center; gap: .75rem; min-block-size: 44px; font-weight: 400; line-height: 1.3; }
 .marcar input { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; flex: none; accent-color: var(--tinta); }
-.ajuda { color: var(--suave); font-size: var(--pequeno); margin-block-end: .5rem; }
+.ajuda { color: var(--suave); font-size: var(--pequeno); margin-block-end: .5rem; overflow-wrap: anywhere; }
 .erro { color: var(--erro); font-weight: 700; margin-block: .75rem; }
 .erro:empty { margin: 0; }
 .etiqueta { display: inline-block; padding: 0 .4rem; border: 2px solid var(--tinta); color: var(--tinta); font: 700 var(--pequeno)/1.35 var(--texto); vertical-align: middle; }
 summary { min-block-size: 44px; display: list-item; padding-block: .625rem; cursor: pointer; font-weight: 700; }
 
-/* Fita: o recorte também corta o contorno de foco, então nada clicável vai dentro dela.
-   Única peça com a Sofia Sans Extra Condensed: número da posição e município. */
-.fita, .fita-aviso { clip-path: var(--ponta); margin-inline-start: calc(-1 * var(--margem)); padding-inline: var(--margem) 2.25rem; }
-.fita-aviso { background: var(--fita-3); padding-block: .75rem; margin-block: .75rem; }
-.fita { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; inline-size: fit-content; min-inline-size: min(16.875rem, 100%); max-inline-size: calc(100% + var(--margem)); min-block-size: 4rem; padding-block: .25rem; margin-block-end: .75rem; background: var(--fita-3); font-family: var(--fita); font-weight: 900; line-height: .9; font-size: min(2.5rem, 18vw); }
-.fita .numero { flex: none; font-size: 4.25rem; line-height: .8; }
-/* O teto em vw só age com texto muito ampliado, para a palavra não partir no meio. */
-/* A base é a maior palavra: nome longo quebra ao lado do número e só desce quando nem a palavra cabe. */
-.fita .nome { flex: 1 1 min-content; min-inline-size: 0; line-height: .9; overflow-wrap: break-word; }
-.fita-2 { min-inline-size: min(19.875rem, 100%); min-block-size: 4.875rem; background: var(--fita-2); font-size: min(2.75rem, 20vw); }
-.fita-2 .numero { font-size: 5rem; }
-.fita-1 { min-inline-size: min(23.5rem, 100% + .5rem); min-block-size: 6.25rem; background: var(--fita-1); font-size: min(3.375rem, 22vw); }
-.fita-1 .numero { font-size: min(7rem, 36vw); }
+/* Aviso de fundo claro, sem laranja. */
+.fita-aviso { background: var(--campo); padding: .75rem var(--margem); margin: .75rem calc(-1 * var(--margem)); }
+/* Nome de cidade: texto escuro em negrito. */
+.cidade { font-weight: 700; overflow-wrap: anywhere; }
+.cidade-grande { font-size: 2rem; line-height: 1.15; margin-block: .5rem .25rem; }
 
 /* Focos */
 .fila, .andamento, .registros { list-style: none; padding: 0; margin: 0; }
@@ -132,6 +140,44 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 .registro select, .registros select { max-inline-size: 28rem; }
 .regra { margin-block-end: 1.5rem; }
 .focos-andamento { margin-block-start: 2rem; }
+/* Focos e Início: primeira área sem moldura, lista "Depois" em linhas separadas por um traço claro. */
+.primeira-area { margin-block-end: 1.5rem; }
+.situacao { font-weight: 700; }
+/* Botões lado a lado quando cabem; no celular estreito, um por linha. */
+.lado-a-lado-botoes .botao { flex: 1 1 12rem; }
+.link-forte { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; }
+.primeira-area .mapa { block-size: 12rem; margin-block: .75rem; }
+.titulo-lista { font-size: 1.25rem; margin-block: 1.5rem .25rem; }
+.linhas { list-style: none; padding: 0; margin: 0; border-block-start: 2px solid var(--linha); }
+.linhas li { border-block-end: 2px solid var(--linha); }
+.linha { display: flex; align-items: center; gap: 1rem; inline-size: 100%; min-block-size: 44px; padding: .875rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.linha:hover .cidade { text-decoration: underline; }
+.linha-numero { flex: none; min-inline-size: 1.5rem; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.linha-texto { display: flex; flex-direction: column; flex: 1 1 auto; min-inline-size: 0; }
+.linha-texto .cidade { font-size: 1.25rem; }
+.linha-seta { flex: none; font-size: 1.5rem; font-weight: 700; }
+.recolhidos { margin-block: 2rem 1rem; }
+.recolhidos details { border-block-end: 2px solid var(--linha); padding-block: .25rem; }
+.recolhidos summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 700; cursor: pointer; }
+.alternar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); border: 2px solid var(--tinta); margin-block-end: 1rem; }
+.alternar button { min-block-size: 48px; border: 0; background: var(--papel); color: var(--tinta); font: 700 1.0625rem/1.2 var(--texto); cursor: pointer; }
+.alternar button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
+.alternar button:focus-visible { outline: 3px solid var(--fita-1); outline-offset: -5px; }
+.detalhe { margin-block: .5rem 1.5rem; }
+.detalhe h3 { margin-block: 1.5rem .5rem; }
+.rota { list-style: none; padding: 0; margin: 0 0 .5rem; }
+/* Quadrado e texto na mesma linha; o texto quebra ao lado do quadrado. */
+.rota li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: .75rem; align-items: center; min-block-size: 2.5rem; }
+.rota li::before { content: ''; inline-size: 1.25rem; block-size: 1.25rem; box-sizing: border-box; border: 2px solid var(--tinta); }
+.rota li.atual { font-weight: 700; }
+.rota li.atual::before { background: var(--tinta); }
+.avise { border-inline-start: 6px solid var(--tinta); padding-inline-start: 1rem; margin-block: 1rem; }
+.avise summary { min-block-size: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pergunta { margin-block: .5rem; padding: .75rem 1rem; background: var(--campo); }
+.pergunta p { margin: 0; }
+.aviso-verificacao { background: var(--campo); padding: .75rem 1rem; margin-block-end: 1rem; }
+.aviso-verificacao p { margin-block: .25rem; }
+.oculto-celular { display: none; }
 .barra-focos { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block-end: 1rem; }
 .barra-focos select { inline-size: auto; flex: 1 1 12rem; min-inline-size: 0; }
 
@@ -139,7 +185,6 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 .mapa { display: block; position: relative; isolation: isolate; block-size: min(60vh, 26rem); margin-inline: calc(-1 * var(--margem)); overflow: hidden; }
 .mapa-tela { block-size: 100%; background: var(--campo); font: inherit; }
 .mapa-escolha { block-size: 20rem; }
-.leaflet-tile-pane { filter: grayscale(1); }
 .mapa-aviso { position: absolute; inset: auto .5rem 2.25rem .5rem; inline-size: fit-content; z-index: 900; margin: 0; padding: .375rem .625rem; background: var(--papel); font-size: var(--pequeno); }
 .mapa .leaflet-bar { border: 2px solid var(--tinta); border-radius: 0; }
 .mapa .leaflet-control-zoom a { inline-size: 44px; block-size: 44px; line-height: 44px; border-radius: 0; color: var(--tinta); }
@@ -148,21 +193,27 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 .mapa .leaflet-control-attribution a { color: var(--tinta); text-decoration: underline; }
 .mapa :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .mira { position: absolute; inset: 50% auto auto 50%; z-index: 800; inline-size: 44px; block-size: 44px; translate: -50% -50%; border: 3px solid var(--tinta); pointer-events: none; background: radial-gradient(circle, var(--tinta) 0 3px, transparent 4px); box-shadow: 0 0 0 3px var(--fita-1); }
-.foco { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 2.5px solid var(--tinta); background: var(--fita-1); color: var(--tinta); font: 700 1.1875rem/1 var(--texto); }
-.foco-confirmado { border-radius: 50%; background: var(--tinta); border-color: #fff; color: #fff; box-shadow: 0 0 0 2.5px var(--tinta); }
-.foco-descartado { background: var(--papel); border-style: dashed; }
-.foco-selecionado { outline: 4px solid var(--tinta); outline-offset: 3px; }
+/* Em aberto: quadrado verde-escuro, número e borda brancos. Selecionado: laranja com número escuro.
+   Confirmada (círculo) e descartada (tracejado) se distinguem pela forma, não só pela cor. */
+.foco { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 2.5px solid #fff; outline: 1.5px solid var(--tinta); background: var(--tinta); color: #fff; font: 700 1.1875rem/1 var(--texto); }
+.foco-confirmado { border-radius: 50%; outline-offset: 0; }
+.foco-descartado { background: var(--papel); color: var(--tinta); border: 2.5px dashed var(--tinta); outline: 0; }
+.foco-selecionado { background: var(--fita-1); color: var(--tinta); border-color: var(--tinta); outline: 3px solid var(--tinta); outline-offset: 2px; }
 .legenda { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; padding: 0; margin: .75rem 0; font-size: var(--pequeno); }
 .legenda li { display: flex; align-items: center; gap: .5rem; }
-.legenda .foco { inline-size: 20px; block-size: 20px; }
+.legenda .foco { inline-size: 22px; block-size: 22px; outline-width: 1px; }
 
 /* Login */
 .entrar { max-inline-size: 30rem; padding-block-start: 1rem; }
-.entrar h1 { font-size: 1.5rem; line-height: 1.3; margin-block-end: 1rem; }
+.entrar h1 { font-size: 1.5rem; line-height: 1.3; margin-block-end: 1rem; text-align: center; }
+/* Nome e subtítulo só aparecem juntos aqui; o cabeçalho mostra só o nome. */
+.subtitulo-login { text-align: center; color: var(--suave); margin-block-end: .5rem; }
 .login input:not([type='checkbox']) { margin-block: .25rem .875rem; }
 .login .principal { inline-size: 100%; margin-block: .25rem 1rem; }
 .login .marcar { margin-block-end: .25rem; }
-.acesso { border-block-start: 2px solid var(--campo); padding-block-start: 1rem; margin-block-start: .5rem; }
+.acesso { text-align: center; margin-block-start: .5rem; }
+.acesso a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; }
+.endereco { font-weight: 700; overflow-wrap: anywhere; }
 .acesso a, .privacidade a { overflow-wrap: anywhere; }
 
 /* Início (painel do técnico) */
@@ -175,14 +226,13 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 .ultimos li:last-child { border-block-end: 2px solid var(--campo); }
 .ultimos .municipio { font-weight: 700; flex: 1 1 10rem; overflow-wrap: anywhere; }
 .carregando { color: var(--suave); }
-/* Ação principal sempre à vista no celular; em telas largas fica no fluxo. */
-.acao-fixa { position: sticky; inset-block-end: 0; z-index: 1000; margin-inline: calc(-1 * var(--margem)); padding: .625rem var(--margem); background: var(--papel); border-block-start: 2px solid var(--tinta); }
+.acao-fixa { margin-block: 1rem; }
 .acao-fixa .botao { inline-size: 100%; }
 
 /* Como funciona e Privacidade */
 .passos { list-style: none; padding: 0; margin: 1rem 0 1.5rem; counter-reset: passo; }
 .passos li { counter-increment: passo; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: .75rem; align-items: start; margin-block-end: .875rem; }
-.passos li::before { content: counter(passo); display: grid; place-items: center; block-size: 2.75rem; background: var(--fita-1); font-weight: 700; font-size: 1.25rem; }
+.passos li::before { content: counter(passo); display: grid; place-items: center; block-size: 2.75rem; background: var(--tinta); color: #fff; font-weight: 700; font-size: 1.25rem; }
 .passos li span { padding-block-start: .5rem; }
 .agir-cedo { background: var(--campo); padding: 1rem var(--margem); margin-inline: calc(-1 * var(--margem)); margin-block: 1.5rem; }
 .agir-cedo h2 { margin-block-start: 0; }
@@ -194,13 +244,10 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 /* Registrar */
 .estreito { max-inline-size: 30rem; }
 .dicas { padding-inline-start: 1.25rem; }
-.coluna-foto { max-inline-size: 36rem; }
 .foto-e-pergunta { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: .75rem; }
 .previa { display: block; inline-size: 8.5rem; max-block-size: 18rem; object-fit: contain; object-position: top; align-self: flex-start; }
 .enquadramento { flex: 1 1 10rem; margin: 0; }
 .enquadramento .marcar { margin-block-end: .5rem; }
-.com-resultado .acoes-foto { gap: 0 1.25rem; }
-.com-resultado .acoes-foto .botao { min-block-size: 44px; padding: 0; border: 0; background: none; font: 700 1.0625rem/1.2 var(--texto); text-decoration: underline; text-underline-offset: 3px; }
 .resultado, .bloco { margin-block: 1.75rem; }
 .resultado h2 { font-size: 1.375rem; }
 .resultado h3 { font: 700 1.0625rem/1.3 var(--texto); margin-block: 1rem .125rem; }
@@ -209,6 +256,34 @@ summary { min-block-size: 44px; display: list-item; padding-block: .625rem; curs
 .formulario .ajuda { color: var(--suave); }
 .sinais legend { font-size: 1.375rem; }
 .sinais .marcar { min-block-size: 54px; padding: .5rem .875rem; margin-block-end: .5rem; background: var(--papel); }
+/* Registrar em 4 passos. */
+.suspeita { max-inline-size: 44rem; }
+.progresso { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; margin-block: .25rem .5rem; }
+.progresso span { block-size: .5rem; background: var(--campo); }
+.progresso span.feito { background: var(--fita-1); }
+.passo-texto { color: var(--suave); margin: 0 0 .25rem; }
+.continuar { inline-size: 100%; min-block-size: 60px; font-size: 1.25rem; margin-block: 1.25rem; }
+.terminar { inline-size: 100%; }
+.sinais legend { max-inline-size: 100%; }
+.sinais legend h1 { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+.sinal { display: flex; align-items: center; gap: .625rem; min-inline-size: 0; min-block-size: 54px; margin-block-end: .625rem; border: 2px solid var(--linha); background: var(--papel); padding-inline-end: .625rem; cursor: pointer; }
+.sinal img { flex: none; inline-size: min(6.5rem, 26vw); block-size: auto; aspect-ratio: 1; object-fit: cover; }
+.sinal span { flex: 1 1 auto; min-inline-size: 0; padding-block: .5rem; overflow-wrap: anywhere; }
+.sinal.nenhum { padding-inline-start: .875rem; }
+.sinal input { flex: none; inline-size: 1.75rem; block-size: 1.75rem; margin: 0; accent-color: var(--tinta); }
+.sinal.marcado { border-color: var(--tinta); border-width: 3px; background: var(--fita-3); }
+.sinal:focus-within { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); border: 2px solid var(--tinta); margin-block: 1rem; }
+.lado-a-lado > div { padding: .75rem 1rem; }
+.lado-a-lado > div + div { border-inline-start: 2px solid var(--tinta); }
+.lado-a-lado h2 { font-size: 1.0625rem; margin: 0 0 .25rem; }
+.lado-a-lado p { margin: 0; }
+.duvida { margin-block: 1.25rem; }
+.duvida summary { min-block-size: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.depois-de-registrar .caixa { border: 2px solid var(--tinta); padding: .75rem 1rem; margin-block: 1rem; }
+.depois-de-registrar .caixa p { margin: 0; }
+.depois-de-registrar .caixa .cidade { font-size: 1.25rem; }
+.cancelar { margin-block-end: 1rem; }
 .registrar.principal { inline-size: 100%; min-block-size: 60px; font-size: 1.25rem; }
 .barras { margin: 0 0 .75rem; }
 .barras dd { margin: 0 0 .5rem; display: flex; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
@@ -222,22 +297,31 @@ blockquote footer { overflow-wrap: anywhere; }
 
 @media (min-width: 60rem) {
   h1 { font-size: 2.25rem; }
+  .so-largo { display: inline-flex !important; }
+  .barra { display: none; }
+  .fita-aviso { margin-inline: 0; }
   .entrar { padding-block-start: 2.5rem; }
   .entrar h1 { font-size: 1.75rem; }
-  .painel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 4rem; align-items: start; }
-  .painel-principal { grid-column: 1; }
-  .painel-lado { grid-column: 2; padding-block-start: .25rem; }
-  .acao-fixa { position: static; margin: 0 0 1.5rem; padding: 0; border: 0; }
   .acao-fixa .botao { inline-size: auto; min-inline-size: 16rem; }
   .agir-cedo { margin-inline: 0; padding: 1.25rem 1.5rem; }
   .mapa { margin-inline: 0; }
-  .com-resultado { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
-  .com-resultado .previa { inline-size: 14rem; }
   .resultado { margin-block-start: .5rem; max-inline-size: 44rem; }
   .formulario { margin-inline: 0; padding: 2rem; max-inline-size: 44rem; }
   .bloco { max-inline-size: 44rem; }
   .focos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: 3.5rem; align-items: start; }
-  .focos-mapa { grid-column: 2; grid-row: 1 / span 2; position: sticky; inset-block-start: 1.5rem; }
-  .focos-mapa .mapa { block-size: calc(100vh - 13rem); min-block-size: 20rem; max-block-size: 40rem; }
+  .focos-mapa { grid-column: 2; grid-row: 1 / span 2; position: sticky; inset-block-start: calc(var(--topo) + 1rem); }
+  .focos-mapa .mapa { block-size: calc(100vh - var(--topo) - 13rem); min-block-size: 20rem; max-block-size: 40rem; }
   .focos-andamento { grid-column: 1; }
+  .oculto-celular { display: block; }
+  .alternar { display: none; }
+  .painel { display: block; max-inline-size: 44rem; }
+  .primeira-area .mapa { block-size: 16rem; }
+}
+
+/* Cabeçalho voltou a rolar (janela baixa): o mapa fixo de Focos não precisa descontar a altura dele. */
+@media (min-width: 60rem) and (max-height: 30em) {
+  .focos-mapa { inset-block-start: 1rem; }
+}
+@media (min-width: 60rem) {
+  html.topo-solto .focos-mapa { inset-block-start: 1rem; }
 }

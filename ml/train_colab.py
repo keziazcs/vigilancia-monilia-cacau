@@ -9,7 +9,7 @@ Teste rápido do pipeline, sem GPU e sem internet (dados sintéticos; as métric
 
 Fontes de dados:
   1. CocoaMoniliaDataSet (Zenodo 10.5281/zenodo.17716661, CC BY 4.0) — baixado automaticamente (6,2 GB).
-     Classes h0/m1/m2/m3 com anotações COCO; usamos recortes por fruto (bbox + margem).
+     Classes h0/m1/m2/m3 com anotações COCO; usamos recortes por fruto (bbox + margem) e a foto inteira.
   2. Mendeley ykbtpsyfv9 (CC BY 4.0, sadio x monilia) — baixe o zip manualmente pelo botão "Download All" e
      passe --mendeley-zip. Pastas são mapeadas para classes por palavra-chave (confira o log!).
   3. Kaggle serranosebas/enfermedades-cacao-yolov4 (ODbL, YOLO: healthy/monilia/phytophthora) — única fonte
@@ -80,6 +80,9 @@ class Config:
     label_smoothing: float = 0.05
     num_workers: int = 2
     seed: int = 42
+    whole_photos: bool = True        # treino, calibração e limiar usam também a foto inteira, que é o que o app recebe
+    monilia_threshold: float = 0.0   # limiar fixado à mão a partir da validação; 0 = regra do target_recall_monilia
+    checkpoint: str = ""             # pesos já treinados (.pt): pula o treino e refaz calibração, avaliação e exportação
     test_frac: float = 0.15
     val_frac: float = 0.15
     group_gap_seconds: int = 30    # EXIF: mesma câmera e mesmo rótulo com intervalo <= 30 s = provável mesmo fruto
@@ -533,6 +536,40 @@ split_df = [{**rows[i], "split": s, "group": int(groups[i])} for s, ix in
             [("train", train_idx), ("val", val_idx), ("test", test_idx)] for i in ix]
 (OUT / "splits.json").write_text(json.dumps(split_df, ensure_ascii=False))
 
+# %% [6b] Fotos inteiras. O app recebe a foto inteira, e os recortes sozinhos subestimavam o alarme falso.
+def whole_photo_rows() -> dict[str, list[dict]]:
+    """Fotos do CocoaMoniliaDataSet com UM só fruto anotado. Cada uma herda a parte (treino/val/teste) do seu recorte."""
+    root = DATA / ("synthetic/CocoaMoniliaDataSet" if CFG.smoke else "cocoamonilia")
+    n_boxes = Counter()
+    for ann in root.rglob("instances_*.json"):
+        coco = json.loads(ann.read_text())
+        name = {im["id"]: Path(im["file_name"]).stem for im in coco["images"]}
+        n_boxes.update(name[a["image_id"]] for a in coco["annotations"])
+    photos = {q.stem: q for q in root.rglob("*") if q.suffix.lower() in IMG_EXT and "mask" not in str(q).lower()}
+    out = {"train": [], "val": [], "test": []}
+    for r in split_df:
+        if r["source"] != "cocoamonilia" or n_boxes[r["stem"]] != 1:
+            continue
+        path = photos[r["stem"]]
+        if r["split"] == "train":  # cópia reduzida para acelerar o treino; validação e teste usam a foto original
+            small = DATA / "whole" / f"{r['stem']}.jpg"
+            if not small.exists():
+                small.parent.mkdir(parents=True, exist_ok=True)
+                with Image.open(path) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGB")
+                im.thumbnail((CFG.crop_cache_size, CFG.crop_cache_size), Image.Resampling.LANCZOS)
+                im.save(small, quality=92)
+            path = small
+        out[r["split"]].append({**r, "path": str(path)})
+    return out
+
+
+whole = whole_photo_rows() if CFG.whole_photos else {"train": [], "val": [], "test": []}
+if CFG.whole_photos:
+    for part, items in whole.items():
+        print(f"fotos inteiras, {part}: {len(items)}", dict(Counter(r["fine"] for r in items)))
+train_rows = [rows[i] for i in train_idx] + whole["train"]
+
 # %% [7] Dataset e augmentation
 train_tf = T.Compose([
     T.Lambda(pad_square),
@@ -557,8 +594,8 @@ eval_tf = T.Compose([view_tf, T.ToTensor(), T.Normalize(IMAGENET_MEAN, IMAGENET_
 
 
 class CropDataset(Dataset):
-    def __init__(self, idx, tf):
-        self.items = [(rows[i]["path"], CLASSES.index(rows[i]["label"])) for i in idx]
+    def __init__(self, items, tf):
+        self.items = [(r["path"], CLASSES.index(r["label"])) for r in items]
         self.tf = tf
 
     def __len__(self):
@@ -567,18 +604,19 @@ class CropDataset(Dataset):
     def __getitem__(self, i):
         path, y = self.items[i]
         with Image.open(path) as im:
-            x = self.tf(im.convert("RGB"))
+            x = self.tf(ImageOps.exif_transpose(im).convert("RGB"))
         return x, y
 
 
 dl_kw = dict(batch_size=CFG.batch_size, num_workers=CFG.num_workers, pin_memory=DEVICE.type == "cuda")
 # amostragem proporcional a 1/raiz(frequência): dá mais peso à podridão-parda sem repetir demais as mesmas fotos
-_n_cls = np.bincount(labels_all[train_idx], minlength=len(CLASSES)).astype(float)
-_sampler = WeightedRandomSampler(torch.tensor((1 / np.sqrt(np.maximum(_n_cls, 1)))[labels_all[train_idx]]), len(train_idx),
+_y_train = np.array([CLASSES.index(r["label"]) for r in train_rows])
+_n_cls = np.bincount(_y_train, minlength=len(CLASSES)).astype(float)
+_sampler = WeightedRandomSampler(torch.tensor((1 / np.sqrt(np.maximum(_n_cls, 1)))[_y_train]), len(train_rows),
                                  generator=torch.Generator().manual_seed(CFG.seed))
-train_dl = DataLoader(CropDataset(train_idx, train_tf), sampler=_sampler, drop_last=len(train_idx) > CFG.batch_size, **dl_kw)
-val_dl = DataLoader(CropDataset(val_idx, eval_tf), shuffle=False, **dl_kw)
-test_dl = DataLoader(CropDataset(test_idx, eval_tf), shuffle=False, **dl_kw)
+train_dl = DataLoader(CropDataset(train_rows, train_tf), sampler=_sampler, drop_last=len(train_rows) > CFG.batch_size, **dl_kw)
+val_dl = DataLoader(CropDataset([rows[i] for i in val_idx], eval_tf), shuffle=False, **dl_kw)
+test_dl = DataLoader(CropDataset([rows[i] for i in test_idx], eval_tf), shuffle=False, **dl_kw)
 
 # grade de amostras para conferência visual (rótulo x recorte)
 import matplotlib
@@ -669,7 +707,7 @@ def linear_probe_init():
 
     model.eval()
     feats, ys = [], []
-    for x, y in DataLoader(CropDataset(train_idx, eval_tf), shuffle=False, **dl_kw):
+    for x, y in DataLoader(CropDataset(train_rows, eval_tf), shuffle=False, **dl_kw):
         feats.append(model.forward_head(model.forward_features(x.to(DEVICE)), pre_logits=True).float().cpu())
         ys.append(y)
     feats, ys = torch.cat(feats).numpy(), torch.cat(ys).numpy()
@@ -684,21 +722,31 @@ def linear_probe_init():
     head.bias.copy_(torch.tensor(inter - w_ @ sc.mean_, dtype=head.bias.dtype))
 
 
-_t = time.time()
-linear_probe_init()
-log_val("linear", float("nan"), _t)
-opt = torch.optim.AdamW(model.parameters(), lr=CFG.lr_full, weight_decay=CFG.weight_decay)
-sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=CFG.lr_full, total_steps=max(1, CFG.epochs_full * len(train_dl)), pct_start=0.15)
-scaler = torch.amp.GradScaler(enabled=DEVICE.type == "cuda")
-for _ in range(CFG.epochs_full):
+if CFG.checkpoint:
+    model.load_state_dict(torch.load(CFG.checkpoint, map_location=DEVICE))
+    torch.save(model.state_dict(), ckpt)
+    best = {"criterio": f"pesos carregados de {Path(CFG.checkpoint).name}"}
+else:
     _t = time.time()
-    log_val("ajuste_fino", run_epoch(opt, sched, scaler), _t)
-torch.save(model.state_dict(), ckpt)  # época final do cronograma: sem escolher época pela validação
-best = {"epoch": CFG.epochs_full, "criterio": "epoca final do cronograma"}
+    linear_probe_init()
+    log_val("linear", float("nan"), _t)
+    opt = torch.optim.AdamW(model.parameters(), lr=CFG.lr_full, weight_decay=CFG.weight_decay)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=CFG.lr_full, total_steps=max(1, CFG.epochs_full * len(train_dl)), pct_start=0.15)
+    scaler = torch.amp.GradScaler(enabled=DEVICE.type == "cuda")
+    for _ in range(CFG.epochs_full):
+        _t = time.time()
+        log_val("ajuste_fino", run_epoch(opt, sched, scaler), _t)
+    torch.save(model.state_dict(), ckpt)  # época final do cronograma: sem escolher época pela validação
+    best = {"epoch": CFG.epochs_full, "criterio": "epoca final do cronograma"}
 
 # %% [9] Calibração (temperature scaling no conjunto de validação)
 val_logits, val_y = predict_logits(val_dl)
 test_logits, test_y = predict_logits(test_dl)
+# conjunto que decide temperatura e limiar: fotos inteiras, quando existem; senão, recortes
+if whole["val"]:
+    ref_logits, ref_y = predict_logits(DataLoader(CropDataset(whole["val"], eval_tf), shuffle=False, **dl_kw))
+else:
+    ref_logits, ref_y = val_logits, val_y
 
 
 def fit_temperature(logits: np.ndarray, y: np.ndarray) -> float:
@@ -735,9 +783,9 @@ def ece(probs, y, n_bins=10):
     return float(e)
 
 
-TEMP = fit_temperature(val_logits, val_y)
-val_p, test_p = softmax_np(val_logits, TEMP), softmax_np(test_logits, TEMP)
-calib = {"temperature": TEMP, "ece_val_antes": ece(softmax_np(val_logits), val_y), "ece_val_depois": ece(val_p, val_y),
+TEMP = fit_temperature(ref_logits, ref_y)
+ref_p, test_p = softmax_np(ref_logits, TEMP), softmax_np(test_logits, TEMP)
+calib = {"temperature": TEMP, "ece_val_antes": ece(softmax_np(ref_logits), ref_y), "ece_val_depois": ece(ref_p, ref_y),
          "ece_teste_antes": ece(softmax_np(test_logits), test_y), "ece_teste_depois": ece(test_p, test_y)}
 print("Calibração:", calib)
 
@@ -753,16 +801,16 @@ def apply_policy(p, t_mon, t_conf):
 
 grid = np.round(np.arange(0.02, 0.96, 0.01), 2)
 # maior limiar de monilia que ainda dá recall >= alvo na validação (maior limiar = menos falsos alarmes)
-t_mon_ok = [t for t in grid if (val_p[val_y == MI, MI] >= t).mean() >= CFG.target_recall_monilia]
-T_MON = float(max(t_mon_ok)) if t_mon_ok else float(grid[0])
+t_mon_ok = [t for t in grid if (ref_p[ref_y == MI, MI] >= t).mean() >= CFG.target_recall_monilia]
+T_MON = CFG.monilia_threshold or (float(max(t_mon_ok)) if t_mon_ok else float(grid[0]))
 # menor limiar de confiança cuja acurácia entre os aceitos (não-monilia) >= alvo, respeitando abstenção máxima
 T_CONF = CFG.default_conf
 for t in grid:
-    pred = apply_policy(val_p, T_MON, t)
+    pred = apply_policy(ref_p, T_MON, t)
     accepted = pred != -1
     if accepted.mean() < 1 - CFG.max_abstention:
         break
-    if accepted.any() and (pred[accepted] == val_y[accepted]).mean() >= CFG.target_selective_acc:
+    if accepted.any() and (pred[accepted] == ref_y[accepted]).mean() >= CFG.target_selective_acc:
         T_CONF = float(t)
         break
 T_CONF = max(T_CONF, 1.0 / len(CLASSES) + 0.05)
@@ -822,6 +870,20 @@ for fine in by_stage:
 print(classification_report(test_y, test_pred, labels=list(range(len(CLASSES))), target_names=CLASSES, zero_division=0))
 print("Política:", pol, "\nPor estágio:", by_stage, "\nPor fonte:", by_source)
 
+# foto inteira: a medida que mais se parece com o uso no app
+inteira = {}
+for parte in ("val", "test"):
+    if not whole[parte]:
+        continue
+    z_, y_ = (ref_logits, ref_y) if parte == "val" else predict_logits(DataLoader(CropDataset(whole["test"], eval_tf), shuffle=False, **dl_kw))
+    fine_ = np.array([r["fine"] for r in whole[parte]])
+    g_ = np.array([r["group"] for r in whole[parte]])
+    hit_ = apply_policy(softmax_np(z_, TEMP), T_MON, T_CONF) == MI
+    np.savez_compressed(OUT / f"foto_inteira_{parte}.npz", logits=z_, y=y_, estagio=fine_, grupo=g_)
+    inteira[parte] = {nome: {"n": int(m.sum()), "acusados_de_monilia": float(hit_[m].mean()), "ic95": group_bootstrap_ci(hit_[m], g_[m])}
+                      for nome, m in [("sadio", y_ != MI), ("monilia", y_ == MI), *((e, fine_ == e) for e in sorted(set(fine_)) if e != "h0")]}
+print("Foto inteira:", json.dumps(inteira, ensure_ascii=False))
+
 
 def plot_cm(cm, labels, title, path):
     fig, ax = plt.subplots(figsize=(1.4 * len(labels) + 2, 1.2 * len(cm) + 1.6))
@@ -849,7 +911,7 @@ for yt, yp in zip(test_y, pol_pred):
     cm_pol[yt, yp if yp >= 0 else len(CLASSES)] += 1
 plot_cm(cm_pol, pol_labels, f"Teste — política (t_mon={T_MON:.2f}, t_conf={T_CONF:.2f})", OUT / "matriz_confusao_politica.png")
 
-# curvas de treino (duas métricas na mesma escala 0–1, legenda + rótulo direto)
+# curvas de treino (duas métricas na mesma escala 0–1, legenda + rótulo direto); vazias com --checkpoint
 fig, ax = plt.subplots(figsize=(7, 3.6))
 ep = [h["epoch"] for h in history]
 ax.plot(ep, [h["val_f1_macro"] for h in history], color=BLUE, lw=2, marker="o", ms=4, label="F1 macro (val)")
@@ -1084,7 +1146,7 @@ except Exception as exc:  # versões novas do torch podem não ter mais o export
 import onnxruntime as ort
 
 sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
-x_chk = next(iter(DataLoader(CropDataset(test_idx[:1], eval_tf), batch_size=1)))[0]
+x_chk = next(iter(DataLoader(CropDataset([rows[i] for i in test_idx[:1]], eval_tf), batch_size=1)))[0]
 with torch.no_grad():
     ref = model_cpu(x_chk).numpy()
 onx = sess.run(None, {sess.get_inputs()[0].name: x_chk.numpy()})[0]
@@ -1105,9 +1167,9 @@ meta = {
 (OUT / "model_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
 metrics = {"config": asdict(CFG), "best": best, "history": history, "calibracao": calib, "limiares": {"monilia": T_MON, "confianca": T_CONF},
            "teste_argmax": report, "teste_matriz_confusao": cm_raw.tolist(), "teste_politica": pol,
-           "teste_por_estagio": by_stage, "teste_por_fonte": by_source, "teste_externo": externo, "ood": ood,
+           "teste_por_estagio": by_stage, "teste_por_fonte": by_source, "foto_inteira": inteira, "teste_externo": externo, "ood": ood,
            "onnx": {"tamanho_mb": onnx_path.stat().st_size / 1e6, "paridade_max_diff": max_diff, "latencia_cpu_ms": lat_ms},
-           "split": {"treino": len(train_idx), "val": len(val_idx), "teste": len(test_idx), "grupos": int(len(set(groups)))}}
+           "split": {"treino": len(train_idx), "treino_fotos_inteiras": len(whole["train"]), "val": len(val_idx), "teste": len(test_idx), "grupos": int(len(set(groups)))}}
 (OUT / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False, default=float))
 
 
@@ -1135,13 +1197,14 @@ card = f"""# Model card — Triagem do fruto do cacau ({version})
 
 Split por grupos (mesma foto, mesma câmera e rótulo com intervalo EXIF ≤ {CFG.group_gap_seconds}s (UNAB: ≤ {CFG.group_gap_seconds_yolo}s), quase-duplicatas dHash ≤ {CFG.dup_hamming} bits):
 treino {len(train_idx)} / val {len(val_idx)} / teste {len(test_idx)}; {len(set(groups))} grupos.
+Fotos inteiras de um só fruto, nas mesmas partes: treino {len(whole["train"])} / val {len(whole["val"])} / teste {len(whole["test"])}.
 
 ## Modelo
 {CFG.model_name} (timm, pré-treino ImageNet={CFG.pretrained}), entrada {CFG.img_size}px, classificador linear + ajuste fino de {CFG.epochs_full} épocas (lr {CFG.lr_full}), BatchNorm congelada, semente {CFG.seed},
 calibração por temperatura T={TEMP:.3f} (ECE teste {calib['ece_teste_antes']:.3f} → {calib['ece_teste_depois']:.3f}).
 
 ## Política de decisão (limiares escolhidos na validação)
-1. p(monilia) ≥ **{T_MON:.2f}** → suspeita de monilíase (alvo de recall na validação: {CFG.target_recall_monilia})
+1. p(monilia) ≥ **{T_MON:.2f}** → suspeita de monilíase ({"fixado a partir da validação com foto inteira" if CFG.monilia_threshold else f"alvo de recall na validação: {CFG.target_recall_monilia}"})
 2. senão, confiança máxima < **{T_CONF:.2f}** → incerto (pedir nova foto)
 3. senão → classe mais provável
 
@@ -1156,6 +1219,8 @@ F1 macro (argmax): {fmt(report['macro avg']['f1-score'])} · acurácia: {fmt(rep
 abstenção {fmt(pol['taxa_abstencao'])} · acurácia nos aceitos {fmt(pol['acuracia_nos_aceitos'])} · monilia classificada como sadio {fmt(pol['monilia_vira_sadio'])}
 
 Recall por estágio: {json.dumps(by_stage, ensure_ascii=False)}
+
+**Foto inteira, como no app:** {json.dumps(inteira.get("test", {}), ensure_ascii=False)}
 
 **Teste externo (Peru, fora do treino; CC BY-NC-SA 4.0, só avaliação; a parte _final não participou das escolhas):** {json.dumps({m: {k: v for k, v in e.items() if k != 'argmax'} for m, e in externo.items()}, ensure_ascii=False) if externo else 'não executado'}
 

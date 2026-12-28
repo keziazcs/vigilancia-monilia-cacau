@@ -13,7 +13,7 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 COPY knowledge ./knowledge
-# Copie o modelo treinado para backend/models/ antes do build (cacau_classifier.onnx + model_meta.json)
+# Copie o modelo treinado para api/models/ antes do build (cacau_classifier.onnx + model_meta.json)
 COPY models ./models
 
 # Usuário sem privilégios (HF Spaces exige UID 1000)

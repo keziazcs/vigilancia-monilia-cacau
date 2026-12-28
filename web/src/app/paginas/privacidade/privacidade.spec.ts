@@ -13,6 +13,8 @@ describe('Privacidade', () => {
     expect(texto).toContain('12 meses');
     expect(texto).toContain('A foto não é guardada');
     expect(texto).toContain('arredondada');
+    expect(texto).toContain('Chega por e-mail, com nome, instituição e município. Esses dados são usados só para avaliar o pedido.');
+    expect(texto).toContain('abre o Google Maps em outra aba com a região da área');
     for (const proibido of ['100%', 'conformidade', 'garantimos']) expect(texto).not.toContain(proibido);
   });
 });

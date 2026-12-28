@@ -1,177 +1,274 @@
-<div class="pagina suspeita" [class.com-resultado]="comResultado()">
-  <section class="coluna-foto" aria-labelledby="t-foto">
-    <h1 id="t-foto">Registrar suspeita</h1>
-    @if (!comResultado()) {
-      <p class="intro">Fotografe o fruto, veja a triagem e registre o local para acompanhar o foco.</p>
-    }
+<div class="pagina suspeita">
+  @if (layout.pedidoCancelar() && !registro()) {
+    <div class="pergunta cancelar" role="alertdialog" aria-labelledby="t-cancelar">
+      <p id="t-cancelar"><strong>Cancelar o registro?</strong> A foto e as respostas deste fruto serão descartadas.</p>
+      <div class="acoes">
+        <button type="button" class="botao" (click)="sairSemRegistrar()">Sim, cancelar</button>
+        <button type="button" class="botao" (click)="layout.pedidoCancelar.set(false)">Continuar registrando</button>
+      </div>
+    </div>
+  }
 
-    @if (previa(); as url) {
-      <div class="foto-e-pergunta">
-        <img class="previa" [src]="url" alt="Foto do fruto escolhida para análise" />
-        @if (!comResultado()) {
-          <fieldset class="enquadramento" aria-describedby="enquadramento-ajuda">
-            <legend>O que aparece na foto?</legend>
-            <label class="marcar">
-              <input type="radio" name="enquadramento" [checked]="enquadramento() === 'fruto_inteiro'" [disabled]="analisando()" (change)="responderEnquadramento('fruto_inteiro')" />
-              Um fruto de cacau inteiro, por fora
-            </label>
-            <label class="marcar">
-              <input type="radio" name="enquadramento" [checked]="enquadramento() === 'outro'" [disabled]="analisando()" (change)="responderEnquadramento('outro')" />
-              Fruto aberto, vários frutos ou outra coisa
-            </label>
-          </fieldset>
+  @if (registro(); as r) {
+    <section class="depois-de-registrar" aria-labelledby="t-registrada">
+      <h1 id="t-registrada" #tituloRegistro tabindex="-1">Suspeita registrada</h1>
+      <div class="caixa">
+        <p class="cidade">{{ lugar()?.nome ?? r.municipio }}</p>
+        @if (lugar(); as l) {
+          <p>É a {{ l.posicao }}ª de {{ l.total }} {{ l.total === 1 ? 'área' : 'áreas' }} a verificar.</p>
         }
       </div>
-      @if (!comResultado()) {
-        <p id="enquadramento-ajuda" class="ajuda">
-          Confira você: o aplicativo não percebe sozinho quando a foto não é de um fruto de cacau inteiro.
-        </p>
-        <div role="status">
-          @if (enquadramento() === 'outro') {
-            <p class="fita-aviso">
-              O modelo só aprendeu com frutos inteiros vistos por fora. Nesta foto, ele daria uma resposta sem valor. Tire
-              outra foto ou siga sem a análise, só com o que você viu.
-            </p>
-          }
-        </div>
-      }
-    } @else {
-      <ul class="dicas">
-        <li><strong>Um fruto só, inteiro e visto por fora.</strong> Fruto aberto ou cortado não serve para a análise</li>
-        <li>De perto, com o fruto todo dentro da foto</li>
-        <li>Luz do dia, sem flash e sem contraluz</li>
-        <li>Não arranque, não abra e não leve o fruto: mexer nele pode espalhar a doença</li>
-      </ul>
-    }
 
-    <p class="erro" role="alert">{{ erroFoto() }}</p>
-
-    <div class="acoes acoes-foto">
-      @if (previa() && !comResultado() && enquadramento() === 'outro') {
-        <button type="button" class="botao" (click)="seguirSemAnalise()">Seguir sem análise</button>
-      } @else if (previa() && !comResultado()) {
-        <button type="button" class="botao principal" (click)="analisar()" [disabled]="analisando()">
-          {{ analisando() ? 'Analisando a foto…' : 'Analisar foto' }}
-        </button>
+      <h2>Falta avisar a Adab</h2>
+      <p>Comunique agora pelo canal oficial. Não precisa esperar a verificação nem ter certeza.</p>
+      @if (!r.sinais.length && r.resultado === 'suspeita_monilia') {
+        <p><strong>Só a foto acusou.</strong> Olhe o fruto de novo, sem tocar. Viu sinal ou ficou em dúvida? Comunique.</p>
       }
-      @if (!analisando()) {
-        <label class="botao" [class.principal]="!previa() || (enquadramento() === 'outro' && !comResultado())">
-          {{ preparando() ? 'Abrindo a foto…' : previa() ? 'Tirar outra foto' : 'Tirar foto' }}
-          <input class="so-leitor" type="file" accept="image/*" capture="environment" (change)="escolherFoto($event)" />
-        </label>
-        <label class="botao">
-          Escolher da galeria
-          <input class="so-leitor" type="file" accept="image/*" (change)="escolherFoto($event)" />
-        </label>
+      <p>
+        <strong>O aplicativo não envia nada sozinho.</strong> Envie o relatório você mesmo e complete as linhas em branco.
+        @if (ponto()) {
+          O ponto exato aparece só neste texto. No servidor ficou a região aproximada.
+        }
+      </p>
+      <app-avisar-adab [relatorio]="relatorio()" [principal]="true" />
+
+      <h2>Enquanto espera</h2>
+      <p>Não colha nem abra o fruto. A coleta de amostra é só de agente público.</p>
+      <div class="acoes iguais">
+        <button type="button" class="botao" (click)="outroFruto()">Outro fruto</button>
+        <a class="botao" routerLink="/focos" [queryParams]="lugar() ? { area: lugar()!.chave } : {}">Ver na lista</a>
+      </div>
+    </section>
+  } @else {
+    <div class="progresso" aria-hidden="true">
+      @for (n of nomesDosPassos; track n; let i = $index) {
+        <span [class.feito]="i < passoAtual()"></span>
       }
     </div>
-    <p class="ajuda">A foto é usada só para a análise e não fica guardada no servidor.</p>
-  </section>
+    <p class="passo-texto">Passo {{ passoAtual() }} de 4: {{ nomesDosPassos[passoAtual() - 1] }}</p>
 
-  @if (comResultado()) {
-    <div class="coluna-resultado">
-      @if (triagem(); as t) {
-      <section class="resultado" aria-labelledby="t-resultado">
-        <h2 id="t-resultado" #tituloResultado tabindex="-1">{{ texto()!.titulo }}</h2>
-        <p>{{ texto()!.explicacao }}</p>
-        <p>Esta leitura só vale para a foto de um fruto inteiro, visto por fora.</p>
-        @if (forca(); as f) {
-          <p>
-            Sinal <strong>{{ f }}</strong> no modelo.
-            @if (t.resultado === 'suspeita_monilia' && f === 'fraco') {
-              O aplicativo avisa mesmo com sinal fraco, porque deixar passar um caso é pior do que verificar à toa.
-            }
-          </p>
-        }
-        @if (t.avisos.length) {
-          <p><strong>Qualidade da foto:</strong> {{ t.avisos.join('; ') }}.</p>
-        }
-        <h3>O que fazer agora</h3>
-        <p>{{ t.acao_recomendada }}</p>
-        <details>
-          <summary>Detalhes técnicos</summary>
-          @if (t.modelo.dummy) {
-            <p>Modelo de demonstração: não há probabilidades reais para mostrar.</p>
-          } @else {
-            <dl class="barras">
-              @for (p of probabilidades(); track p[0]) {
-                <div>
-                  <dt>{{ classes[p[0]] ?? p[0] }}</dt>
-                  <dd><span class="barra" [style.inline-size.%]="p[1] * 100"></span><span>{{ p[1] * 100 | number: '1.0-0' }}%</span></dd>
-                </div>
-              }
-            </dl>
-            <p>
-              Suspeita de monilíase a partir de {{ t.modelo.limiar_monilia * 100 | number: '1.0-0' }}%. Nas outras
-              classes, abaixo de {{ t.modelo.limiar_confianca * 100 | number: '1.0-0' }}% o resultado fica sem conclusão.
+    @switch (passoAtual()) {
+      @case (1) {
+        <section aria-labelledby="t-passo">
+          <h1 id="t-passo" #tituloPasso tabindex="-1">Foto do fruto</h1>
+          @if (previa(); as url) {
+            <div class="foto-e-pergunta">
+              <img class="previa" [src]="url" alt="Foto do fruto escolhida" />
+              <fieldset class="enquadramento" aria-describedby="enquadramento-ajuda">
+                <legend>O que aparece na foto?</legend>
+                <label class="marcar">
+                  <input type="radio" name="enquadramento" [checked]="enquadramento() === 'fruto_inteiro'" (change)="responderEnquadramento('fruto_inteiro')" />
+                  Um fruto de cacau inteiro, por fora
+                </label>
+                <label class="marcar">
+                  <input type="radio" name="enquadramento" [checked]="enquadramento() === 'outro'" (change)="responderEnquadramento('outro')" />
+                  Fruto aberto, vários frutos ou outra coisa
+                </label>
+              </fieldset>
+            </div>
+            <p id="enquadramento-ajuda" class="ajuda">
+              Confira você: o aplicativo não percebe sozinho quando a foto não é de um fruto de cacau inteiro.
             </p>
+            <div role="status">
+              @if (enquadramento() === 'outro') {
+                <p class="fita-aviso">
+                  O modelo só aprendeu com frutos inteiros vistos por fora. Nesta foto, ele daria uma resposta sem valor. Tire
+                  outra foto ou continue sem a análise, só com o que você viu.
+                </p>
+              }
+            </div>
+          } @else {
+            <ul class="dicas">
+              <li><strong>Um fruto só, inteiro e visto por fora.</strong> Fruto aberto ou cortado não serve para a análise</li>
+              <li>De perto, com o fruto todo dentro da foto</li>
+              <li>Luz do dia, sem flash e sem contraluz</li>
+              <li>Não arranque, não abra e não leve o fruto: mexer nele pode espalhar a doença</li>
+            </ul>
           }
-          <p>Modelo {{ t.modelo.nome }}, versão {{ t.modelo.versao }}.</p>
-        </details>
-      </section>
-      } @else {
-        <section class="resultado" aria-labelledby="t-resultado">
-          <h2 id="t-resultado" #tituloResultado tabindex="-1">{{ texto()!.titulo }}</h2>
-          <p>{{ texto()!.explicacao }}</p>
-          <h3>O que fazer agora</h3>
-          <p>
-            Não retire nem transporte frutos, cascas ou mudas da área. Se você viu sinais, registre abaixo e encaminhe o
-            relatório à Adab.
-          </p>
+
+          <p class="erro" role="alert">{{ erroFoto() }}</p>
+          <div class="acoes iguais">
+            <label class="botao" [class.principal]="!previa()">
+              {{ preparando() ? 'Abrindo a foto…' : previa() ? 'Tirar outra foto' : 'Tirar foto' }}
+              <input class="so-leitor" type="file" accept="image/*" capture="environment" (change)="escolherFoto($event)" />
+            </label>
+            <label class="botao">
+              Escolher da galeria
+              <input class="so-leitor" type="file" accept="image/*" (change)="escolherFoto($event)" />
+            </label>
+          </div>
+          <p class="ajuda">A foto é usada só para a análise e não fica guardada no servidor.</p>
+          @if (previa()) {
+            <button type="button" class="botao principal continuar" (click)="continuarDaFoto()">
+              {{ enquadramento() === 'outro' ? 'Continuar sem análise' : 'Continuar' }}
+            </button>
+          }
         </section>
       }
 
-      @if (registro(); as r) {
-        <section class="formulario" aria-labelledby="t-registrada">
-          <h2 id="t-registrada" #tituloRegistro tabindex="-1">Suspeita registrada</h2>
-          <p>
-            <strong>O aplicativo não avisa a Adab.</strong> Copie o relatório e encaminhe por um dos canais abaixo, com seu contato.
-            @if (ponto()) {
-              O ponto exato aparece só neste texto. No servidor ficou a região aproximada.
+      @case (2) {
+        <section aria-labelledby="t-passo">
+          <fieldset class="sinais">
+            <legend><h1 id="t-passo" #tituloPasso tabindex="-1">O que você viu no fruto?</h1></legend>
+            @for (s of sinaisPossiveis; track s.id) {
+              <label class="sinal" [class.marcado]="sinais().includes(s.id)">
+                <img [src]="'sinais/' + s.id + '.jpg'" alt="" width="160" height="160" />
+                <span>{{ s.rotulo }}</span>
+                <input #c type="checkbox" [checked]="sinais().includes(s.id)" (change)="marcarSinal(s.id, c.checked)" />
+              </label>
+            }
+            <label class="sinal nenhum" [class.marcado]="nenhumSinal()">
+              <span>Não vi nenhum desses sinais</span>
+              <input #n type="checkbox" [checked]="nenhumSinal()" (change)="marcarNenhum(n.checked)" />
+            </label>
+          </fieldset>
+          <p class="ajuda">
+            @if (enquadramento() === 'fruto_inteiro') {
+              A foto está sendo analisada enquanto você marca. O resultado aparece no próximo passo.
+            } @else {
+              A foto não será analisada: vale o que você viu.
             }
           </p>
-          <pre class="relatorio" tabindex="0" aria-label="Relatório da suspeita">{{ relatorio() }}</pre>
-          <div class="acoes">
-            <button type="button" class="botao principal" (click)="copiar()">Copiar relatório</button>
-            @if (podeCompartilhar) {
-              <button type="button" class="botao" (click)="compartilhar()">Compartilhar</button>
-            }
-            <a class="botao" routerLink="/focos">Ver no mapa de focos</a>
-            <button type="button" class="botao" (click)="recomecar()">Registrar outro fruto</button>
-          </div>
-          <p role="status">{{ avisoCopia() }}</p>
-          <h3>Canais oficiais</h3>
-          <ul class="canais">
-            @for (c of canais; track c.orgao) {
-              <li>
-                <strong>{{ c.orgao }}:</strong>&ngsp;<a [href]="'mailto:' + c.email">{{ c.email }}</a>
-                @if (c.formulario) {
-                  ou <a [href]="c.formulario" target="_blank" rel="noopener">formulário on-line</a>
-                }
-                (<a [href]="c.pagina" target="_blank" rel="noopener">página oficial</a>)
-              </li>
-            }
-          </ul>
-          <p class="ajuda">Contatos como estavam nas páginas oficiais em {{ canaisLidosEm }}. A Adab também atende nos escritórios.</p>
+          <p class="ajuda">Fotos de exemplo: CocoaMoniliaDataSet (Alvarado et al., 2025), licença CC BY 4.0.</p>
+          <button type="button" class="botao principal continuar" (click)="irPara(3)">Continuar</button>
         </section>
-      } @else {
-        <section class="formulario" aria-labelledby="t-registrar">
-          <h2 id="t-registrar" [class.so-leitor]="acesso.sessao()">Registrar para acompanhamento</h2>
+      }
+
+      @case (3) {
+        <section class="resultado" aria-labelledby="t-passo">
+          <div role="status">
+            @if (analisando() && !triagem()) {
+              <h1 id="t-passo" #tituloPasso tabindex="-1">Analisando a foto…</h1>
+              <p>Pode levar alguns segundos. Se o servidor estiver acordando, cerca de 1 minuto.</p>
+            } @else if (erroAnalise()) {
+              <h1 id="t-passo" #tituloPasso tabindex="-1">A análise da foto falhou</h1>
+              <p class="erro">{{ erroAnalise() }}</p>
+              <div class="acoes iguais">
+                <button type="button" class="botao" (click)="tentarAnalisarDeNovo()">Tentar de novo</button>
+                <button type="button" class="botao" (click)="seguirSemAnalise()">Continuar sem análise</button>
+              </div>
+            } @else if (texto(); as tx) {
+              <h1 id="t-passo" #tituloPasso tabindex="-1">{{ tx.titulo }}</h1>
+            } @else {
+              <h1 id="t-passo" #tituloPasso tabindex="-1">Leitura da foto</h1>
+            }
+          </div>
+
+          @if (texto(); as tx) {
+            <div class="lado-a-lado">
+              <div>
+                <h2>Você viu</h2>
+                <p>{{ vistos() }}</p>
+              </div>
+              <div>
+                <h2>O app leu</h2>
+                <p>
+                  @if (triagem()) {
+                    {{ tx.leitura ?? tx.curto }}
+                  } @else {
+                    Foto não analisada
+                  }
+                </p>
+              </div>
+            </div>
+            @if (fotoAcusou()) {
+              <p>{{ tx.explicacao }}</p>
+            } @else {
+              <p><strong>Isso não confirma a doença.</strong> {{ semAvisoRepetido(tx.explicacao) }}</p>
+            }
+            @if (triagem(); as t) {
+              <p>Esta leitura só vale para a foto de um fruto inteiro, visto por fora.</p>
+              @if (t.avisos.length) {
+                <p><strong>Qualidade da foto:</strong> {{ t.avisos.join('; ') }}.</p>
+              }
+              <h2>O que fazer agora</h2>
+              @if (fotoAcusou() && !sinais().length) {
+                <p>Olhe o fruto de novo, sem tocar. Procure inchaços, mancha marrom ou pó branco.</p>
+                <p>Viu algum sinal ou ficou em dúvida? Registre e comunique a Adab.</p>
+                <p>Não viu nada? Pode terminar sem registrar.</p>
+                <p><button type="button" class="botao" (click)="irPara(2)">Voltar e marcar um sinal</button></p>
+              } @else if (sinalSemAlertaDaFoto()) {
+                <p>
+                  <strong>Você marcou sinal no fruto, e isso vale mais do que a leitura da foto.</strong> Não retire, não abra e
+                  não transporte frutos, cascas ou mudas. Registre a suspeita e comunique a Adab.
+                </p>
+              } @else {
+                <p>{{ t.acao_recomendada }}</p>
+              }
+              <details>
+                <summary>Detalhes técnicos</summary>
+                @if (t.modelo.dummy) {
+                  <p>Modelo de demonstração: não há probabilidades reais para mostrar.</p>
+                } @else {
+                  <dl class="barras">
+                    @for (p of probabilidades(); track p[0]) {
+                      <div>
+                        <dt>{{ classes[p[0]] ?? p[0] }}</dt>
+                        <dd><span class="barra" [style.inline-size.%]="p[1] * 100"></span><span>{{ p[1] * 100 | number: '1.0-0' }}%</span></dd>
+                      </div>
+                    }
+                  </dl>
+                  <p>É a pontuação do modelo, não a chance de o fruto estar doente.</p>
+                  <p>
+                    Suspeita de monilíase a partir de {{ t.modelo.limiar_monilia * 100 | number: '1.0-0' }}%. Nas outras
+                    classes, abaixo de {{ t.modelo.limiar_confianca * 100 | number: '1.0-0' }}% o resultado fica sem conclusão.
+                  </p>
+                }
+                <p>Modelo {{ t.modelo.nome }}, versão {{ t.modelo.versao }}.</p>
+              </details>
+            } @else {
+              <h2>O que fazer agora</h2>
+              <p>
+                Não retire nem transporte frutos, cascas ou mudas da área. Se você viu sinais, registre e encaminhe o relatório
+                à Adab.
+              </p>
+            }
+
+            <details class="duvida">
+              <summary>Tirar uma dúvida</summary>
+              <form (submit)="perguntar($event, q.value)">
+                <label for="pergunta">Sua pergunta</label>
+                <p id="pergunta-ajuda" class="ajuda">Não escreva nome, CPF ou telefone. O assistente não indica produtos nem doses.</p>
+                <textarea #q id="pergunta" rows="2" maxlength="1000" aria-describedby="pergunta-ajuda"></textarea>
+                <button type="submit" class="botao" [disabled]="perguntando()">{{ perguntando() ? 'Buscando…' : 'Perguntar' }}</button>
+              </form>
+              <p class="erro" role="alert">{{ erroPergunta() }}</p>
+              <div aria-live="polite">
+                @if (orientacao(); as o) {
+                  @if (o.modo.startsWith('extrativo')) {
+                    <p>Trechos dos documentos oficiais:</p>
+                  } @else {
+                    <p class="resposta">{{ o.resposta }}</p>
+                  }
+                  @if (o.fontes.length) {
+                    <ng-container [ngTemplateOutlet]="fonte" [ngTemplateOutletContext]="{ $implicit: o.fontes[0] }" />
+                  }
+                  @if (o.fontes.length > 1) {
+                    <details>
+                      <summary>Ver mais {{ o.fontes.length - 1 }} {{ o.fontes.length === 2 ? 'trecho' : 'trechos' }}</summary>
+                      @for (f of o.fontes.slice(1); track f.indice) {
+                        <ng-container [ngTemplateOutlet]="fonte" [ngTemplateOutletContext]="{ $implicit: f }" />
+                      }
+                    </details>
+                  }
+                }
+              </div>
+            </details>
+
+            <button type="button" class="botao principal continuar" (click)="irPara(4)">Continuar para o local</button>
+          }
+          <p><button type="button" class="botao terminar" (click)="sairSemRegistrar()">Terminar sem registrar</button></p>
+        </section>
+      }
+
+      @case (4) {
+        <section class="formulario" aria-labelledby="t-passo">
+          <h1 id="t-passo" #tituloPasso tabindex="-1">Onde está o fruto?</h1>
           @if (!acesso.sessao()) {
             <p>Entre de novo para registrar. A leitura da foto e o que você preencheu continuam aqui.</p>
             <app-login (liberado)="erroRegistro.set('')" />
           } @else {
             <form (submit)="registrar($event)" novalidate>
-              <fieldset class="sinais">
-                <legend>O que você viu no fruto?</legend>
-                @for (s of sinaisPossiveis; track s.id) {
-                  <label class="marcar">
-                    <input #c type="checkbox" [checked]="sinais().includes(s.id)" (change)="marcarSinal(s.id, c.checked)" />
-                    {{ s.rotulo }}
-                  </label>
-                }
-              </fieldset>
-
               <label for="municipio">Município</label>
               <input #m id="municipio" type="text" maxlength="80" autocomplete="address-level2" required [value]="municipio()" (input)="municipio.set(m.value)" />
 
@@ -223,48 +320,29 @@
                 <p class="erro" role="alert">{{ erroLocal() }}</p>
               </fieldset>
 
-              <button type="submit" class="botao principal registrar" [disabled]="registrando()">
-                {{ registrando() ? 'Registrando…' : 'Registrar suspeita' }}
-              </button>
+              @if (confirmandoSemSinal()) {
+                <div class="pergunta" role="group" aria-labelledby="t-sem-sinal">
+                  <p id="t-sem-sinal">
+                    <strong>
+                      Nenhum sinal marcado e a foto {{ triagem() ? 'não acusou' : 'não foi analisada' }}. Registrar mesmo assim?
+                    </strong>
+                  </p>
+                  <div class="acoes">
+                    <button type="button" class="botao" (click)="registrar(null, true)" [disabled]="registrando()">Sim, registrar</button>
+                    <button type="button" class="botao" (click)="irPara(2)">Voltar aos sinais</button>
+                  </div>
+                </div>
+              } @else {
+                <button type="submit" class="botao principal registrar" [disabled]="registrando()">
+                  {{ registrando() ? 'Registrando…' : 'Registrar suspeita' }}
+                </button>
+              }
             </form>
           }
           <p class="erro" role="alert">{{ erroRegistro() }}</p>
         </section>
       }
-
-      <section class="bloco" aria-labelledby="t-duvida">
-        <h2 id="t-duvida">Tirar uma dúvida</h2>
-        <form (submit)="perguntar($event, q.value)">
-          <label for="pergunta">Sua pergunta</label>
-          <p id="pergunta-ajuda" class="ajuda">
-            Não escreva nome, CPF ou telefone. O assistente não indica produtos nem doses.
-          </p>
-          <textarea #q id="pergunta" rows="2" maxlength="1000" aria-describedby="pergunta-ajuda"></textarea>
-          <button type="submit" class="botao" [disabled]="perguntando()">{{ perguntando() ? 'Buscando…' : 'Perguntar' }}</button>
-        </form>
-        <p class="erro" role="alert">{{ erroPergunta() }}</p>
-        <div aria-live="polite">
-          @if (orientacao(); as o) {
-            @if (o.modo.startsWith('extrativo')) {
-              <p>Trechos dos documentos oficiais:</p>
-            } @else {
-              <p class="resposta">{{ o.resposta }}</p>
-            }
-            @if (o.fontes.length) {
-              <ng-container [ngTemplateOutlet]="fonte" [ngTemplateOutletContext]="{ $implicit: o.fontes[0] }" />
-            }
-            @if (o.fontes.length > 1) {
-              <details>
-                <summary>Ver mais {{ o.fontes.length - 1 }} {{ o.fontes.length === 2 ? 'trecho' : 'trechos' }}</summary>
-                @for (f of o.fontes.slice(1); track f.indice) {
-                  <ng-container [ngTemplateOutlet]="fonte" [ngTemplateOutletContext]="{ $implicit: f }" />
-                }
-              </details>
-            }
-          }
-        </div>
-      </section>
-    </div>
+    }
   }
 </div>
 

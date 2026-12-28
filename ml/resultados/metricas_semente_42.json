@@ -1,6 +1,6 @@
 {
  "config": {
-  "out": "ns_s42",
+  "out": "v2_s42",
   "data_root": "full",
   "mendeley_zip": "",
   "yolo_zip": "unab.zip",
@@ -23,8 +23,11 @@
   "lp_c": 0.003,
   "weight_decay": 0.02,
   "label_smoothing": 0.05,
-  "num_workers": 3,
+  "num_workers": 1,
   "seed": 42,
+  "whole_photos": true,
+  "monilia_threshold": 0.35,
+  "checkpoint": "pesos_semente_42.pt",
   "test_frac": 0.15,
   "val_frac": 0.15,
   "group_gap_seconds": 30,
@@ -39,130 +42,93 @@
   "download": true
  },
  "best": {
-  "epoch": 4,
-  "criterio": "epoca final do cronograma"
+  "criterio": "epoca final do cronograma (4)"
  },
- "history": [
-  {
-   "phase": "linear",
-   "epoch": 0,
-   "loss": NaN,
-   "val_f1_macro": 0.7634104716703246,
-   "val_recall_monilia": 0.813953488372093
-  },
-  {
-   "phase": "ajuste_fino",
-   "epoch": 1,
-   "loss": 0.5327803621420989,
-   "val_f1_macro": 0.8351716140162009,
-   "val_recall_monilia": 0.9069767441860465
-  },
-  {
-   "phase": "ajuste_fino",
-   "epoch": 2,
-   "loss": 0.4586798407741495,
-   "val_f1_macro": 0.7891960802036727,
-   "val_recall_monilia": 0.9255813953488372
-  },
-  {
-   "phase": "ajuste_fino",
-   "epoch": 3,
-   "loss": 0.40230031996159943,
-   "val_f1_macro": 0.8372457652399286,
-   "val_recall_monilia": 0.9255813953488372
-  },
-  {
-   "phase": "ajuste_fino",
-   "epoch": 4,
-   "loss": 0.37179931011554357,
-   "val_f1_macro": 0.8315916651153299,
-   "val_recall_monilia": 0.9116279069767442
-  }
- ],
+ "history": [],
  "calibracao": {
-  "temperature": 0.7800354957580566,
-  "ece_val_antes": 0.05598704323609005,
-  "ece_val_depois": 0.03640805159901972,
-  "ece_teste_antes": 0.03948625111679651,
-  "ece_teste_depois": 0.04311111263899625
+  "temperature": 1.022918462753296,
+  "ece_val_antes": 0.03188148625497894,
+  "ece_val_depois": 0.027453511468763236,
+  "ece_teste_antes": 0.0390004667153418,
+  "ece_teste_depois": 0.040471154775579554
  },
  "limiares": {
-  "monilia": 0.26,
+  "monilia": 0.35,
   "confianca": 0.6
  },
  "teste_argmax": {
   "sadio": {
-   "precision": 0.8865546218487395,
-   "recall": 0.9094827586206896,
-   "f1-score": 0.8978723404255319,
+   "precision": 0.908256880733945,
+   "recall": 0.853448275862069,
+   "f1-score": 0.88,
    "support": 232.0
   },
   "monilia": {
-   "precision": 0.8826291079812206,
-   "recall": 0.8703703703703703,
-   "f1-score": 0.8764568764568764,
+   "precision": 0.8448275862068966,
+   "recall": 0.9074074074074074,
+   "f1-score": 0.875,
    "support": 216.0
   },
   "podridao_parda": {
-   "precision": 0.7407407407407407,
-   "recall": 0.6666666666666666,
-   "f1-score": 0.7017543859649122,
+   "precision": 0.6785714285714286,
+   "recall": 0.6333333333333333,
+   "f1-score": 0.6551724137931034,
    "support": 30.0
   },
-  "accuracy": 0.8765690376569037,
+  "accuracy": 0.8640167364016736,
   "macro avg": {
-   "precision": 0.8366414901902335,
-   "recall": 0.8155065985525756,
-   "f1-score": 0.8253612009491068,
+   "precision": 0.8105519651707566,
+   "recall": 0.7980630055342699,
+   "f1-score": 0.8033908045977011,
    "support": 478.0
   },
   "weighted avg": {
-   "precision": 0.8756292506591494,
-   "recall": 0.8765690376569037,
-   "f1-score": 0.8758864014066027,
+   "precision": 0.8651788657073383,
+   "recall": 0.8640167364016736,
+   "f1-score": 0.8636300678112825,
    "support": 478.0
   }
  },
  "teste_matriz_confusao": [
   [
-   211,
-   18,
-   3
+   198,
+   29,
+   5
   ],
   [
-   24,
-   188,
+   16,
+   196,
    4
   ],
   [
-   3,
+   4,
    7,
-   20
+   19
   ]
  ],
  "teste_politica": {
-  "recall_monilia_politica": 0.9305555555555556,
-  "falso_alarme_monilia": 0.1946564885496183,
-  "taxa_abstencao": 0.012552301255230125,
-  "acuracia_nos_aceitos": 0.8538135593220338,
+  "recall_monilia_politica": 0.9351851851851852,
+  "falso_alarme_monilia": 0.17557251908396945,
+  "taxa_abstencao": 0.03765690376569038,
+  "acuracia_nos_aceitos": 0.8608695652173913,
   "monilia_vira_incerto": 0.004629629629629629,
-  "monilia_vira_sadio": 0.05555555555555555,
+  "monilia_vira_sadio": 0.05092592592592592,
   "recall_monilia_ic95": [
-   0.8756476683937824,
-   0.9724802061078296
+   0.8779303599374022,
+   0.9739130434782609
   ],
   "falso_alarme_ic95": [
-   0.13888201320132013,
-   0.26607033639143723
+   0.1181871871455183,
+   0.2538090791930775
   ]
  },
  "teste_por_estagio": {
   "m1": {
    "n": 64,
-   "recall_politica": 0.84375,
+   "recall_politica": 0.859375,
    "ic95": [
-    0.6934890891840608,
-    0.9516129032258065
+    0.7057352941176471,
+    0.9696969696969697
    ]
   },
   "m2": {
@@ -185,86 +151,172 @@
    "n": 20,
    "recall_politica": 0.8,
    "ic95": [
-    0.6110507246376812,
-    1.0
+    0.6084782608695652,
+    0.9411764705882353
    ]
   }
  },
  "teste_por_fonte": {
   "cocoamonilia": {
    "n": 304,
-   "acuracia_argmax": 0.8848684210526315
+   "acuracia_argmax": 0.8881578947368421
   },
   "yolov4_unab": {
    "n": 174,
-   "acuracia_argmax": 0.8620689655172413
+   "acuracia_argmax": 0.8218390804597702
+  }
+ },
+ "foto_inteira": {
+  "val": {
+   "sadio": {
+    "n": 87,
+    "acusados_de_monilia": 0.3448275862068966,
+    "ic95": [
+     0.20352945243362833,
+     0.532258064516129
+    ]
+   },
+   "monilia": {
+    "n": 159,
+    "acusados_de_monilia": 0.9748427672955975,
+    "ic95": [
+     0.9408274291497976,
+     1.0
+    ]
+   },
+   "m1": {
+    "n": 45,
+    "acusados_de_monilia": 0.9777777777777777,
+    "ic95": [
+     0.9166666666666666,
+     1.0
+    ]
+   },
+   "m2": {
+    "n": 50,
+    "acusados_de_monilia": 0.94,
+    "ic95": [
+     0.8332446808510638,
+     1.0
+    ]
+   },
+   "m3": {
+    "n": 64,
+    "acusados_de_monilia": 1.0,
+    "ic95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "test": {
+   "sadio": {
+    "n": 88,
+    "acusados_de_monilia": 0.29545454545454547,
+    "ic95": [
+     0.1858338655232187,
+     0.46156716417910437
+    ]
+   },
+   "monilia": {
+    "n": 169,
+    "acusados_de_monilia": 0.9704142011834319,
+    "ic95": [
+     0.9333333333333333,
+     0.994475138121547
+    ]
+   },
+   "m1": {
+    "n": 53,
+    "acusados_de_monilia": 0.9056603773584906,
+    "ic95": [
+     0.7948113207547169,
+     0.9830579096045198
+    ]
+   },
+   "m2": {
+    "n": 51,
+    "acusados_de_monilia": 1.0,
+    "ic95": [
+     1.0,
+     1.0
+    ]
+   },
+   "m3": {
+    "n": 65,
+    "acusados_de_monilia": 1.0,
+    "ic95": [
+     1.0,
+     1.0
+    ]
+   }
   }
  },
  "teste_externo": {
   "foto_inteira_final": {
    "n": 1561,
-   "f1_macro_argmax": 0.41599079379287146,
+   "f1_macro_argmax": 0.3724021708810931,
    "argmax": {
     "sadio": {
-     "precision": 0.9678972712680578,
-     "recall": 0.6097067745197169,
-     "f1-score": 0.7481389578163772,
+     "precision": 0.9701986754966887,
+     "recall": 0.5925176946410515,
+     "f1-score": 0.7357187696170747,
      "support": 989.0
     },
     "monilia": {
-     "precision": 0.19236417033773862,
+     "precision": 0.18398876404494383,
      "recall": 0.9849624060150376,
-     "f1-score": 0.32186732186732187,
+     "f1-score": 0.31005917159763313,
      "support": 133.0
     },
     "podridao_parda": {
-     "precision": 0.7777777777777778,
-     "recall": 0.10047846889952153,
-     "f1-score": 0.17796610169491525,
+     "precision": 0.5333333333333333,
+     "recall": 0.03827751196172249,
+     "f1-score": 0.07142857142857142,
      "support": 209.0
     },
-    "accuracy": 0.5672426746806912,
+    "accuracy": 0.5447032306536439,
     "macro avg": {
-     "precision": 0.646013073127858,
-     "recall": 0.5650492164780919,
-     "f1-score": 0.41599079379287146,
+     "precision": 0.5625069242916553,
+     "recall": 0.5385858708726039,
+     "f1-score": 0.3724021708810931,
      "support": 1331.0
     },
     "weighted avg": {
-     "precision": 0.8605487539403336,
-     "recall": 0.5672426746806912,
-     "f1-score": 0.6160125457122374,
+     "precision": 0.8230380633740566,
+     "recall": 0.5447032306536439,
+     "f1-score": 0.5888747591302356,
      "support": 1331.0
     }
    },
-   "ece": 0.24895793217451925,
-   "auroc_monilia": 0.9415755582612625,
-   "recall_monilia_politica": 0.9849624060150376,
+   "ece": 0.2328210486942982,
+   "auroc_monilia": 0.9472115179434396,
+   "recall_monilia_politica": 0.9924812030075187,
    "recall_monilia_ic95": [
-    0.9624060150375939,
+    0.9774436090225563,
     1.0
    ],
-   "monilia_vira_sadio": 0.015037593984962405,
-   "falso_alarme_monilia": 0.6368948247078464,
-   "falso_alarme_em_sadios": 0.5783619817997978,
+   "monilia_vira_sadio": 0.007518796992481203,
+   "falso_alarme_monilia": 0.5843071786310517,
+   "falso_alarme_em_sadios": 0.5106167846309403,
    "falso_alarme_em_sadios_ic95": [
-    0.5470171890798786,
-    0.608720930232558
+    0.47724974721941354,
+    0.5439838220424671
    ],
-   "auroc_monilia_vs_sadio": 0.9694230520689995,
-   "taxa_abstencao": 0.0067618332081141996,
+   "auroc_monilia_vs_sadio": 0.9789488889057831,
+   "taxa_abstencao": 0.01728024042073629,
    "por_classe": {
     "monilia": {
      "n": 133,
-     "sadio": 0.015,
-     "monilia": 0.985,
+     "sadio": 0.0075,
+     "monilia": 0.9925,
      "podridao_parda": 0.0,
      "incerto": 0.0
     },
     "outra: broca (Carmenta)": {
      "n": 152,
-     "sadio": 0.1118,
-     "monilia": 0.875,
+     "sadio": 0.1316,
+     "monilia": 0.8553,
      "podridao_parda": 0.0,
      "incerto": 0.0132
     },
@@ -278,168 +330,168 @@
     "podridao_parda": {
      "n": 209,
      "sadio": 0.0383,
-     "monilia": 0.9139,
-     "podridao_parda": 0.0383,
+     "monilia": 0.933,
+     "podridao_parda": 0.0191,
      "incerto": 0.0096
     },
     "sadio": {
      "n": 989,
-     "sadio": 0.4125,
-     "monilia": 0.5784,
-     "podridao_parda": 0.002,
-     "incerto": 0.0071
+     "sadio": 0.4671,
+     "monilia": 0.5106,
+     "podridao_parda": 0.001,
+     "incerto": 0.0212
     }
    }
   },
   "recorte_do_fruto_final": {
    "n": 1561,
-   "f1_macro_argmax": 0.42994123541970003,
+   "f1_macro_argmax": 0.37825540295066706,
    "argmax": {
     "sadio": {
-     "precision": 0.9565916398713826,
-     "recall": 0.6016177957532861,
-     "f1-score": 0.7386716325263811,
+     "precision": 0.9737302977232924,
+     "recall": 0.5621840242669363,
+     "f1-score": 0.7128205128205128,
      "support": 989.0
     },
     "monilia": {
-     "precision": 0.19316493313521546,
-     "recall": 0.9774436090225563,
-     "f1-score": 0.3225806451612903,
+     "precision": 0.18333333333333332,
+     "recall": 0.9924812030075187,
+     "f1-score": 0.3094958968347011,
      "support": 133.0
     },
     "podridao_parda": {
-     "precision": 0.7777777777777778,
-     "recall": 0.1339712918660287,
-     "f1-score": 0.22857142857142856,
+     "precision": 0.35,
+     "recall": 0.06698564593301436,
+     "f1-score": 0.11244979919678715,
      "support": 209.0
     },
-    "accuracy": 0.5657400450788881,
+    "accuracy": 0.5274229902329076,
     "macro avg": {
-     "precision": 0.6425114502614586,
-     "recall": 0.5710108988806237,
-     "f1-score": 0.42994123541970003,
+     "precision": 0.5023545436855419,
+     "recall": 0.5405502910691564,
+     "f1-score": 0.37825540295066706,
      "support": 1331.0
     },
     "weighted avg": {
-     "precision": 0.8522281168259479,
-     "recall": 0.5657400450788881,
-     "f1-score": 0.6169954161881827,
+     "precision": 0.7968088638479862,
+     "recall": 0.5274229902329076,
+     "f1-score": 0.5782452663340578,
      "support": 1331.0
     }
    },
-   "ece": 0.25072884306613885,
-   "auroc_monilia": 0.9506539721591123,
-   "recall_monilia_politica": 0.9849624060150376,
+   "ece": 0.24509928351412313,
+   "auroc_monilia": 0.9468663311032172,
+   "recall_monilia_politica": 0.9924812030075187,
    "recall_monilia_ic95": [
-    0.9624060150375939,
+    0.9774436090225563,
     1.0
    ],
-   "monilia_vira_sadio": 0.015037593984962405,
-   "falso_alarme_monilia": 0.5909849749582637,
-   "falso_alarme_em_sadios": 0.5399393326592518,
+   "monilia_vira_sadio": 0.007518796992481203,
+   "falso_alarme_monilia": 0.5843071786310517,
+   "falso_alarme_em_sadios": 0.5146612740141557,
    "falso_alarme_em_sadios_ic95": [
-    0.5085945399393327,
-    0.5712841253791708
+    0.4833164812942366,
+    0.5460060667340748
    ],
-   "auroc_monilia_vs_sadio": 0.9732926857082038,
-   "taxa_abstencao": 0.012021036814425245,
+   "auroc_monilia_vs_sadio": 0.9754213643309487,
+   "taxa_abstencao": 0.039819684447783624,
    "por_classe": {
     "monilia": {
      "n": 133,
-     "sadio": 0.015,
-     "monilia": 0.985,
+     "sadio": 0.0075,
+     "monilia": 0.9925,
      "podridao_parda": 0.0,
      "incerto": 0.0
     },
     "outra: broca (Carmenta)": {
      "n": 152,
-     "sadio": 0.1711,
-     "monilia": 0.7895,
-     "podridao_parda": 0.0066,
+     "sadio": 0.1447,
+     "monilia": 0.8224,
+     "podridao_parda": 0.0,
      "incerto": 0.0329
     },
     "outra: vassoura-de-bruxa": {
      "n": 78,
      "sadio": 0.0256,
-     "monilia": 0.9744,
-     "podridao_parda": 0.0,
+     "monilia": 0.9615,
+     "podridao_parda": 0.0128,
      "incerto": 0.0
     },
     "podridao_parda": {
      "n": 209,
-     "sadio": 0.0622,
-     "monilia": 0.8325,
-     "podridao_parda": 0.0766,
-     "incerto": 0.0287
+     "sadio": 0.0335,
+     "monilia": 0.9139,
+     "podridao_parda": 0.0191,
+     "incerto": 0.0335
     },
     "sadio": {
      "n": 989,
-     "sadio": 0.4499,
-     "monilia": 0.5399,
-     "podridao_parda": 0.0,
-     "incerto": 0.0101
+     "sadio": 0.4287,
+     "monilia": 0.5147,
+     "podridao_parda": 0.0101,
+     "incerto": 0.0465
     }
    }
   },
   "foto_inteira_decisao": {
    "n": 1399,
-   "f1_macro_argmax": 0.5538023174764103,
+   "f1_macro_argmax": 0.49567035253070096,
    "argmax": {
     "sadio": {
-     "precision": 0.9915966386554622,
-     "recall": 0.7821969696969697,
-     "f1-score": 0.8745367919534145,
+     "precision": 0.9924528301886792,
+     "recall": 0.7471590909090909,
+     "f1-score": 0.8525121555915721,
      "support": 1056.0
     },
     "monilia": {
-     "precision": 0.3796680497925311,
-     "recall": 0.973404255319149,
-     "f1-score": 0.5462686567164179,
+     "precision": 0.3450834879406308,
+     "recall": 0.9893617021276596,
+     "f1-score": 0.5116918844566712,
      "support": 188.0
     },
     "podridao_parda": {
-     "precision": 0.5161290322580645,
-     "recall": 0.1568627450980392,
-     "f1-score": 0.24060150375939848,
+     "precision": 0.5833333333333334,
+     "recall": 0.06862745098039216,
+     "f1-score": 0.12280701754385964,
      "support": 102.0
     },
-    "accuracy": 0.7615156017830609,
+    "accuracy": 0.7295690936106983,
     "macro avg": {
-     "precision": 0.6291312402353526,
-     "recall": 0.6374879900380526,
-     "f1-score": 0.5538023174764103,
+     "precision": 0.6402898838208811,
+     "recall": 0.6017160813390475,
+     "f1-score": 0.49567035253070096,
      "support": 1346.0
     },
     "weighted avg": {
-     "precision": 0.8700956947039278,
-     "recall": 0.7615156017830609,
-     "f1-score": 0.7806468894122964,
+     "precision": 0.8710296318068974,
+     "recall": 0.7295690936106983,
+     "f1-score": 0.7496116094888766,
      "support": 1346.0
     }
    },
-   "ece": 0.08948980444519163,
-   "auroc_monilia": 0.9571390511887701,
-   "recall_monilia_politica": 0.9840425531914894,
+   "ece": 0.08252705093390166,
+   "auroc_monilia": 0.9606529967295042,
+   "recall_monilia_politica": 0.9946808510638298,
    "recall_monilia_ic95": [
-    0.9627659574468085,
+    0.9840425531914894,
     1.0
    ],
    "monilia_vira_sadio": 0.005319148936170213,
-   "falso_alarme_monilia": 0.385146804835924,
-   "falso_alarme_em_sadios": 0.3390151515151515,
+   "falso_alarme_monilia": 0.3903281519861831,
+   "falso_alarme_em_sadios": 0.3371212121212121,
    "falso_alarme_em_sadios_ic95": [
-    0.3096590909090909,
-    0.3683712121212121
+    0.3087121212121212,
+    0.3664772727272727
    ],
-   "auroc_monilia_vs_sadio": 0.9754442698259187,
-   "taxa_abstencao": 0.010401188707280832,
+   "auroc_monilia_vs_sadio": 0.9809548275306254,
+   "taxa_abstencao": 0.01263001485884101,
    "por_classe": {
     "monilia": {
      "n": 188,
      "sadio": 0.0053,
-     "monilia": 0.984,
+     "monilia": 0.9947,
      "podridao_parda": 0.0,
-     "incerto": 0.0106
+     "incerto": 0.0
     },
     "outra: broca (Carmenta)": {
      "n": 35,
@@ -457,17 +509,17 @@
     },
     "podridao_parda": {
      "n": 102,
-     "sadio": 0.0294,
-     "monilia": 0.8627,
-     "podridao_parda": 0.0882,
-     "incerto": 0.0196
+     "sadio": 0.0196,
+     "monilia": 0.9412,
+     "podridao_parda": 0.0294,
+     "incerto": 0.0098
     },
     "sadio": {
      "n": 1056,
-     "sadio": 0.6458,
-     "monilia": 0.339,
-     "podridao_parda": 0.0057,
-     "incerto": 0.0095
+     "sadio": 0.6468,
+     "monilia": 0.3371,
+     "podridao_parda": 0.0009,
+     "incerto": 0.0152
     }
    }
   }
@@ -475,18 +527,19 @@
  "ood": {
   "fundo_sem_fruto": {
    "n": 222,
-   "abstencao": 0.11261261261261261,
-   "falso_alarme_monilia": 0.3783783783783784,
-   "auroc_msp": 0.7613366504579895
+   "abstencao": 0.1981981981981982,
+   "falso_alarme_monilia": 0.36036036036036034,
+   "auroc_msp": 0.7886746579215198
   }
  },
  "onnx": {
   "tamanho_mb": 16.090334,
   "paridade_max_diff": 1.430511474609375e-06,
-  "latencia_cpu_ms": 4.333341121673584
+  "latencia_cpu_ms": 25.36032199859619
  },
  "split": {
   "treino": 2388,
+  "treino_fotos_inteiras": 1210,
   "val": 478,
   "teste": 478,
   "grupos": 1013

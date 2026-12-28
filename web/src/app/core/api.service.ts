@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AcessoService } from './acesso.service';
-import { Fila, NovaOcorrencia, Ocorrencia, Orientacao, Resultado, Saude, Sessao, Situacao, Triagem } from './modelos';
+import { nomeDeMunicipio } from './vigilancia';
+import { AreaFila, Fila, NovaOcorrencia, Ocorrencia, Orientacao, Resultado, Saude, Sessao, Situacao, Triagem } from './modelos';
 
 /** O plano grátis do Render leva cerca de 1 minuto para acordar. */
 const ESPERA_MS = 90_000;
@@ -38,20 +39,22 @@ export class ApiService {
 
   async listar(): Promise<Ocorrencia[]> {
     const url = `${this.base}/api/ocorrencias`;
-    return (await this.pedir(this.http.get<{ itens: Ocorrencia[] }>(url, this.comSessao()))).itens;
+    return (await this.pedir(this.http.get<{ itens: Ocorrencia[] }>(url, this.comSessao()))).itens.map(comNome);
   }
 
-  fila(): Promise<Fila> {
-    return this.pedir(this.http.get<Fila>(`${this.base}/api/ocorrencias/fila`, this.comSessao()));
+  async fila(): Promise<Fila> {
+    const f = await this.pedir(this.http.get<Fila>(`${this.base}/api/ocorrencias/fila`, this.comSessao()));
+    return { ...f, a_verificar: f.a_verificar.map(comNome), em_andamento: f.em_andamento.map(comNome) };
   }
 
-  registrar(nova: NovaOcorrencia): Promise<Ocorrencia> {
-    return this.pedir(this.http.post<Ocorrencia>(`${this.base}/api/ocorrencias`, nova, this.comSessao()));
+  async registrar(nova: NovaOcorrencia): Promise<Ocorrencia> {
+    const corpo = { ...nova, municipio: nomeDeMunicipio(nova.municipio) };
+    return comNome(await this.pedir(this.http.post<Ocorrencia>(`${this.base}/api/ocorrencias`, corpo, this.comSessao())));
   }
 
-  mudarSituacao(id: string, status: Situacao): Promise<Ocorrencia> {
+  async mudarSituacao(id: string, status: Situacao): Promise<Ocorrencia> {
     const url = `${this.base}/api/ocorrencias/${encodeURIComponent(id)}`;
-    return this.pedir(this.http.patch<Ocorrencia>(url, { status }, this.comSessao()));
+    return comNome(await this.pedir(this.http.patch<Ocorrencia>(url, { status }, this.comSessao())));
   }
 
   async apagar(id: string): Promise<void> {
@@ -65,6 +68,11 @@ export class ApiService {
   private pedir<T>(obs: Observable<T>): Promise<T> {
     return firstValueFrom(obs.pipe(timeout(ESPERA_MS)));
   }
+}
+
+/** Registros antigos podem ter o município digitado em minúsculas: a tela e o relatório mostram com inicial maiúscula. */
+function comNome<T extends Ocorrencia | AreaFila>(o: T): T {
+  return { ...o, municipio: nomeDeMunicipio(o.municipio) };
 }
 
 /** Transforma qualquer falha em uma frase que diz o que aconteceu e o que fazer. */

@@ -1,20 +1,22 @@
 <a class="pular" href="#conteudo" (click)="irParaConteudo($event)">Ir para o conteúdo</a>
 
-<header class="topo">
+<header class="topo" #topo>
   <div class="topo-dentro">
-    <a class="marca" [routerLink]="acesso.sessao() ? '/inicio' : '/'">Vigilância da Monilíase</a>
-    <nav aria-label="Principal">
+    @if (layout.emPassos()) {
+      <span class="marca">Registrar suspeita</span>
+      <button type="button" (click)="layout.pedidoCancelar.set(true)">Cancelar</button>
+    } @else {
+      <a class="marca" [routerLink]="acesso.sessao() ? '/inicio' : '/'">{{ nomeApp }}</a>
       @if (acesso.sessao()) {
-        <a routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
-        <a routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
-        <a routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
-        <a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a>
-        <button type="button" (click)="sair()">Sair</button>
-      } @else {
-        <a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a>
-        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Entrar</a>
+        <nav aria-label="Principal">
+          <!-- No celular estes três ficam na barra de baixo; no topo resta só "Sair". -->
+          <a class="so-largo" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
+          <a class="so-largo" routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
+          <a class="so-largo" routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
+          <button type="button" (click)="sair()">Sair</button>
+        </nav>
       }
-    </nav>
+    }
   </div>
 </header>
 
@@ -46,10 +48,19 @@
 
 <footer class="rodape">
   <div class="rodape-dentro">
-    <p>
-      <strong>Este aplicativo faz uma triagem, não um diagnóstico.</strong> Ele usa inteligência artificial para indicar
-      sinais parecidos com doenças do cacau e pode errar. Para confirmar, procure um técnico agrícola ou a Adab.
-    </p>
-    <a routerLink="/privacidade">Privacidade</a>
+    <p><strong>Este aplicativo faz uma triagem, não um diagnóstico.</strong> Para confirmar, procure um técnico agrícola ou a Adab.</p>
+    <ul class="rodape-links">
+      <li><a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a></li>
+      <li><a routerLink="/privacidade" routerLinkActive="ativo" ariaCurrentWhenActive="page">Privacidade</a></li>
+    </ul>
   </div>
 </footer>
+
+@if (acesso.sessao() && !layout.emPassos()) {
+  <!-- Depois do rodapé e "sticky": fica presa embaixo ao rolar, mas no fim da página não cobre o rodapé. -->
+  <nav class="barra" aria-label="Atalhos">
+    <a routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
+    <a routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
+    <a routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
+  </nav>
+}

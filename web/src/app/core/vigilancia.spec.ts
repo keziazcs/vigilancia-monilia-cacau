@@ -1,6 +1,6 @@
-import { Ocorrencia, Triagem } from './modelos';
+import { Ocorrencia } from './modelos';
 import { TEXTO_RESULTADO } from './textos';
-import { agruparFocos, haQuantosDias, montarRelatorio, probabilidadeDoResultado } from './vigilancia';
+import { agruparFocos, haQuantosDias, montarRelatorio, nomeDeMunicipio } from './vigilancia';
 
 const oc = (mudancas: Partial<Ocorrencia> = {}): Ocorrencia => ({
   id: 'occ_1', criado_em: '2026-12-22T12:00:00+00:00', atualizado_em: '2026-12-22T12:00:00+00:00', municipio: 'Ilhéus',
@@ -20,16 +20,18 @@ describe('vigilância', () => {
     expect(agruparFocos([oc({ status: 'confirmada_oficial' }), oc()])[0].tipo).toBe('confirmado');
   });
 
-  it('na suspeita usa a probabilidade da monilíase, não a da classe mais provável', () => {
-    const t = { resultado: 'suspeita_monilia', confianca: 0.6, probabilidades: { monilia: 0.35, podridao_parda: 0.6, sadio: 0.05 } } as unknown as Triagem;
-    expect(probabilidadeDoResultado(t)).toBe(0.35);
-    expect(probabilidadeDoResultado({ ...t, resultado: 'incerto' })).toBeNull();
-  });
 
   it('monta o relatório com o ponto exato e sem valor de laudo', () => {
     const r = montarRelatorio(oc(), { lat: -14.793541, lon: -39.046412 });
     expect(r).toContain('-14.79354, -39.04641');
     expect(r).toContain('sem valor de laudo');
+  });
+
+  it('deixa linhas em branco para propriedade, localidade, como chegar, desde quando e contato', () => {
+    const r = montarRelatorio(oc(), null);
+    for (const campo of ['Propriedade:', 'Localidade:', 'Como chegar:', 'Desde quando os sinais aparecem:', 'Contato de quem registrou:']) {
+      expect(r).toContain(`${campo} ____`);
+    }
   });
 
   it('não fala em triagem automática quando a foto não foi analisada', () => {
@@ -42,6 +44,23 @@ describe('vigilância', () => {
   it('nunca afirma diagnóstico nos textos', () => {
     const tudo = JSON.stringify(TEXTO_RESULTADO).toLowerCase();
     for (const proibido of ['detectad', 'diagnosticad', 'fruto sadio', 'não é monilíase']) expect(tudo).not.toContain(proibido);
+  });
+});
+
+describe('nome de município', () => {
+  it('põe inicial maiúscula, deixa de, da, do, das, dos e "e" em minúsculas e acerta hífen e espaços', () => {
+    expect(nomeDeMunicipio('itacaré')).toBe('Itacaré');
+    expect(nomeDeMunicipio('santa cruz da vitória')).toBe('Santa Cruz da Vitória');
+    expect(nomeDeMunicipio('SÃO JOSÉ DA VITÓRIA')).toBe('São José da Vitória');
+    expect(nomeDeMunicipio('  barra  do rocha ')).toBe('Barra do Rocha');
+    expect(nomeDeMunicipio('ilhéus e itabuna')).toBe('Ilhéus e Itabuna');
+    expect(nomeDeMunicipio('dos santos das flores')).toBe('Dos Santos das Flores');
+    expect(nomeDeMunicipio('pau-brasil')).toBe('Pau-Brasil');
+    expect(nomeDeMunicipio('Ilhéus')).toBe('Ilhéus');
+  });
+
+  it('o relatório mostra o município com inicial maiúscula', () => {
+    expect(montarRelatorio(oc({ municipio: 'itacaré' }), null)).toContain('Município: Itacaré');
   });
 });
 

@@ -62,7 +62,7 @@ const FONTES = {
       <h2>Limites do modelo</h2>
       <ul>
         <li>Aprendeu com fotos de frutos inteiros, vistos por fora, tiradas na Colômbia. Não foi testado com fotos da Bahia.</li>
-        <li>No teste com fotos do mesmo tipo, encontrou 93% dos casos de monilíase. Com fotos do Peru, acusou por engano 58% dos frutos sadios.</li>
+        <li>No teste com fotos inteiras da Colômbia, encontrou 97% dos casos de monilíase e acusou por engano 30% dos frutos sadios. Com fotos do Peru, acusou 51% dos sadios.</li>
         <li>Não percebe quando a foto é de fruto aberto ou de outra coisa. Por isso o aplicativo pergunta antes de analisar.</li>
       </ul>
 
@@ -73,6 +73,13 @@ const FONTES = {
         <li>Não indica defensivo nem dose.</li>
         <li>Não avisa a Adab sozinho.</li>
       </ul>
+
+      <h2>Fotos de exemplo</h2>
+      <p class="fonte">
+        Fotos de exemplo: CocoaMoniliaDataSet (Alvarado et al., 2025),
+        <a href="https://doi.org/10.5281/zenodo.17716661" target="_blank" rel="noopener">doi.org/10.5281/zenodo.17716661</a>,
+        licença CC BY 4.0. Imagens recortadas e reduzidas.
+      </p>
 
       <h2>Dados</h2>
       <p>

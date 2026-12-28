@@ -29,10 +29,15 @@ Baixe os três zips nas páginas acima e, na raiz do projeto:
 ```
 pip install -r ml/requirements.txt
 python ml/train_colab.py --cocoa-zip CocoaMoniliaDataSet.zip --yolo-zip unab.zip --external-zip peru.zip \
-    --data-root dados --out saida_semente_42 --seed 42
+    --data-root dados --out saida_semente_42 --seed 42 --monilia-threshold 0.35
 ```
 
 Para outra semente com a mesma divisão, acrescente `--reuse-crops --seed 1` e mude `--out`. Cada semente levou cerca de
-10 a 15 minutos em CPU de 4 núcleos, sem GPU. Depois, copie `cacau_classifier.onnx` e `model_meta.json` para `api/models/`.
+15 a 20 minutos de treino em CPU de 4 núcleos, sem GPU, mais a avaliação. Depois, copie `cacau_classifier.onnx` e `model_meta.json` para `api/models/`.
 
 `api/app/inference.py` e o modelo andam juntos: o modelo exige o enquadramento `pad_square`, que a versão antiga não tem.
+
+O treino usa os recortes dos frutos e também as fotos inteiras com um só fruto. O limiar 0,35 foi fixado a partir da validação com
+foto inteira; sem `--monilia-threshold`, o script aplica a regra de 95% de recall. O modelo entregue foi treinado com cópias de
+256 px das imagens e passou por este script com `--checkpoint`, que refaz calibração, avaliação e exportação. Repetir o treino gera
+um modelo parecido, não idêntico.
