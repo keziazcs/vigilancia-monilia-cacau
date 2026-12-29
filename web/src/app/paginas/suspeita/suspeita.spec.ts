@@ -232,6 +232,27 @@ describe('Registrar em 4 passos', () => {
     expect(texto()).not.toContain('Voltar e marcar um sinal');
   });
 
+  it.each([
+    ['llm:gemini', 'Comunique a Adab [1].', true],
+    ['extrativo_fallback', 'texto que não aparece', false],
+  ])('dúvida em modo %s: avisa que foi IA só quando foi', async (modo, resposta, ia) => {
+    await ir('/registrar?passo=1');
+    comFoto();
+    await ir('/registrar?passo=2');
+    http.expectOne((r) => r.url.endsWith('/api/triagem')).flush(triagem());
+    await tela.fixture.whenStable();
+    await ir('/registrar?passo=3');
+    tela.routeNativeElement!.querySelector<HTMLTextAreaElement>('#pergunta')!.value = 'Como avisar a Adab?';
+    botao('Perguntar').click();
+    const fontes = [{ indice: 1, arquivo: 'a.md', titulo: 'Cartilha', url: 'https://exemplo.gov.br', trecho: 'Avise a Adab.', score: 1 }];
+    http.expectOne((r) => r.url.endsWith('/api/orientacao')).flush({ resposta, fontes, modo });
+    await tela.fixture.whenStable();
+    tela.detectChanges();
+    expect(texto()).toContain('Avise a Adab.');
+    expect(texto().includes(resposta)).toBe(ia);
+    expect(texto().includes('Texto escrito por inteligência artificial')).toBe(ia);
+  });
+
   it('com sinal marcado e foto sem alerta, a orientação é a de suspeita, sem "sinal forte" na foto', async () => {
     await ir('/registrar?passo=1');
     comFoto();

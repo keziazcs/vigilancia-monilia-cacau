@@ -6,7 +6,7 @@ onnxruntime>=1.18
 pillow>=10.4
 numpy>=1.26
 psycopg[binary]>=3.2     # só é usado com DATABASE_URL (Postgres/Supabase)
+openai>=1.40,<4          # LLM_PROVIDER=gemini ou openai; também RETRIEVER_BACKEND=faiss
 # Opcionais (descomente conforme LLM_PROVIDER / RETRIEVER_BACKEND):
-# openai>=1.40          # LLM_PROVIDER=openai ou RETRIEVER_BACKEND=faiss
 # faiss-cpu>=1.8        # RETRIEVER_BACKEND=faiss
 # boto3>=1.34           # LLM_PROVIDER=bedrock

@@ -15,6 +15,8 @@ describe('Privacidade', () => {
     expect(texto).toContain('arredondada');
     expect(texto).toContain('Chega por e-mail, com nome, instituição e município. Esses dados são usados só para avaliar o pedido.');
     expect(texto).toContain('abre o Google Maps em outra aba com a região da área');
+    expect(texto).toContain('vão para o Gemini, serviço de inteligência artificial do Google');
+    expect(texto).toContain('A foto e a localização não vão.');
     for (const proibido of ['100%', 'conformidade', 'garantimos']) expect(texto).not.toContain(proibido);
   });
 });

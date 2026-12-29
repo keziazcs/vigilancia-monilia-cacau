@@ -66,6 +66,15 @@ const FONTES = {
         <li>Não percebe quando a foto é de fruto aberto ou de outra coisa. Por isso o aplicativo pergunta antes de analisar.</li>
       </ul>
 
+      <h2>Onde há inteligência artificial</h2>
+      <ul>
+        <li><strong>Leitura da foto:</strong> um modelo treinado para este projeto com fotos de cacau.</li>
+        <li>
+          <strong>Resposta às dúvidas:</strong> o aplicativo busca trechos em documentos oficiais e o Gemini, do Google,
+          escreve a resposta com a fonte. Se o Gemini não responder, aparecem os próprios trechos.
+        </li>
+      </ul>
+
       <h2>O que ele não faz</h2>
       <ul>
         <li>Não dá diagnóstico nem laudo, e pode errar.</li>

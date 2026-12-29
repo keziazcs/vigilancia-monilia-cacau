@@ -108,11 +108,13 @@ painel do serviço de hospedagem. O `.env` nunca é versionado.
 | `DEMO_EMAIL` | `demo@example.com` | e-mail da conta de demonstração | Vazio, junto com `DEMO_SENHA`, faz a conta não existir |
 | `DEMO_SENHA` | `campo-local` | senha própria, 10 caracteres ou mais, diferente da local | Senha da conta de demonstração; nunca vai para o repositório |
 | `DATABASE_URL` | vazio (SQLite em `api/data/`) | Postgres | Sem ela, em disco efêmero, contas de técnico, sessões e registros se perdem a cada reinício; só a conta de demonstração volta |
-| `LLM_PROVIDER` | `none` | `none`, `openai` ou `bedrock` | `none` usa orientação extrativa da base em `api/knowledge/` |
+| `LLM_PROVIDER` | `none` | `gemini` | Quem redige a orientação: `none`, `gemini`, `openai` ou `bedrock`. `none` mostra os trechos da base em `api/knowledge/` |
+| `GEMINI_API_KEY` | vazio | chave criada no Google AI Studio | Só com `LLM_PROVIDER=gemini`. Sem chave, sem cota ou com resposta reprovada na conferência, a API mostra os trechos oficiais |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | idem | Modelo do Gemini |
 | `MODEL_PATH`, `MODEL_META_PATH` | padrão `models/...` | idem | Caminho do modelo e dos metadados |
 | `MAX_UPLOAD_MB`, `MIN_IMAGE_SIDE` | 8 e 128 | idem | Limites do upload |
 
-Chaves de LLM (`OPENAI_API_KEY`, credenciais AWS) ficam só no backend. A URL da API usada pelo front está em
+Chaves de LLM (`GEMINI_API_KEY`, `OPENAI_API_KEY`, credenciais AWS) ficam só no backend. A URL da API usada pelo front está em
 `web/src/environments/environment.ts` (produção) e `environment.development.ts` (local). Esses arquivos são públicos:
 não ponha chave nem senha neles.
 

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/textos';
 
 /**
- * Cada frase confere com o código em 26/12/2026: api/app/contas.py (conta, sessão, tentativas), api/app/ocorrencias.py
+ * Cada frase confere com o código em 28/12/2026: api/app/contas.py (conta, sessão, tentativas), api/app/ocorrencias.py
  * (campos e arredondamento), api/app/main.py (foto e registros técnicos), api/app/rag.py (pergunta e LLM),
  * web/src/app/core/imagem.ts (redução e EXIF) e componentes/mapa.ts (OpenStreetMap). Mudou lá, revise aqui.
  */
@@ -13,7 +13,7 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
       <h1>Privacidade</h1>
       <p class="intro">
         O que o aplicativo guarda, para quê, por quanto tempo e como pedir uma mudança. Esta página descreve o que ele faz
-        hoje. Atualizada em 26/12/2026.
+        hoje. Atualizada em 28/12/2026.
       </p>
 
       <h2>Responsável</h2>
@@ -48,9 +48,10 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
         <dd>Enviada ao servidor só para a triagem. Veja abaixo o que acontece com ela.</dd>
         <dt>Pergunta sobre a orientação</dt>
         <dd>
-          Enviada ao servidor para buscar trechos dos documentos oficiais. Se a orientação estiver ligada a um serviço
-          externo de inteligência artificial, a pergunta, o resultado da triagem e os trechos encontrados vão para esse
-          serviço. Não escreva dados pessoais na pergunta.
+          Enviada ao servidor para buscar trechos dos documentos oficiais. A pergunta, o resultado da triagem e os trechos
+          encontrados vão para o Gemini, serviço de inteligência artificial do Google, que escreve a resposta. A foto e a
+          localização não vão. No plano gratuito, usado aqui, o Google pode usar esse texto para melhorar os produtos dele,
+          e pessoas podem lê-lo. Não escreva dados pessoais na pergunta.
         </dd>
         <dt>Registros técnicos do servidor</dt>
         <dd>
@@ -65,7 +66,7 @@ import { CONTATO, HOSPEDAGEM, PRAZO_GUARDA, RESPONSAVEL } from '../../core/texto
         <dt>Rota</dt>
         <dd>
           O botão “Abrir rota” abre o Google Maps em outra aba com a região da área, arredondada em cerca de 1 km. A partir
-          daí vale a política de privacidade do Google. Nada é enviado ao Google se você não tocar no botão.
+          daí vale a política de privacidade do Google. A região só vai para o Google Maps se você tocar no botão.
         </dd>
       </dl>
 

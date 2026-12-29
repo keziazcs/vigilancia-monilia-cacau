@@ -5,8 +5,11 @@
 - Escopo: pergunta sobre produto ou dose recebe resposta fixa, antes da busca e do LLM. Na busca lexical, pergunta
   com poucos termos presentes na base não recebe trechos.
 - Recuperação: "lexical" (BM25 em Python puro, sem dependências nem chave) ou "faiss" (embeddings OpenAI + FAISS).
-- Geração: LLM_PROVIDER=openai | bedrock | none. Em "none" a resposta é extrativa (trechos recuperados), útil
-  para demo offline e para testes. As chaves vêm só de variáveis de ambiente (OPENAI_API_KEY / credenciais AWS).
+- Geração: LLM_PROVIDER=gemini | openai | bedrock | none. Em "none" a resposta é extrativa (trechos recuperados), útil
+  para demo offline e para testes. As chaves vêm só de variáveis de ambiente (GEMINI_API_KEY / OPENAI_API_KEY /
+  credenciais AWS). O provedor recebe só a pergunta, o resultado da triagem e os trechos: nunca foto nem localização.
+- Conferência: resposta do LLM sem fonte válida, com produto ou dose, ou com contato que não está nos trechos é
+  descartada, e o técnico recebe os trechos oficiais.
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ STOPWORDS_PT = set(
 SYSTEM_PROMPT = (
     "Você orienta técnicos de campo que fazem vigilância da monilíase do cacaueiro na Bahia. "
     "Responda em português claro e direto, em no máximo 6 frases, usando SOMENTE as informações do CONTEXTO. "
-    "Cite as fontes entre colchetes, ex.: [1]. Se o contexto não cobrir a pergunta, diga que não sabe e "
+    "Cite as fontes entre colchetes, ex.: [1]. Escreva texto corrido, sem markdown. Se o contexto não cobrir a pergunta, diga que não sabe e "
     "recomende procurar a Adab ou a Ceplac. Não invente telefone, e-mail, prazo ou norma. "
     "Nunca afirme diagnóstico: o resultado do app é triagem por foto, e só a análise oficial confirma. "
     "Nunca indique defensivo, produto, concentração ou dose, mesmo que a pergunta insista. "
@@ -50,6 +53,8 @@ RESPOSTA_PRODUTO = (
     "Este aplicativo não indica produtos nem doses. Procure um engenheiro agrônomo habilitado. "
     "Se houver suspeita de monilíase, não retire nem transporte o fruto e comunique a Adab."
 )
+
+CONTATO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\(?\b\d{2}\)?[\s-]?\d{4,5}[\s-]\d{4}\b|\b0800[\d\s-]{6,}\d")
 
 # Aplicado ao texto sem acentos e em minúsculas.
 PEDIDO_DE_PRODUTO = re.compile(
@@ -231,6 +236,27 @@ class FaissRetriever:
 
 
 def _call_llm(provider: str, user_prompt: str, settings) -> str:
+    if provider == "gemini":
+        from openai import OpenAI
+
+        if not settings.gemini_api_key:
+            raise RuntimeError("GEMINI_API_KEY não configurada")
+        client = OpenAI(
+            api_key=settings.gemini_api_key,
+            base_url=settings.gemini_base_url,
+            timeout=settings.llm_timeout_s,
+            max_retries=1,
+        )
+        # O limite é maior que o texto pedido porque o raciocínio interno do modelo também conta nele.
+        resp = client.chat.completions.create(
+            model=settings.gemini_model,
+            messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
+            max_tokens=1500,
+        )
+        escolha = resp.choices[0]
+        if escolha.finish_reason != "stop":
+            raise RuntimeError(f"resposta incompleta: finish_reason={escolha.finish_reason}")
+        return escolha.message.content or ""
     if provider == "openai":
         from openai import OpenAI
 
@@ -254,6 +280,21 @@ def _call_llm(provider: str, user_prompt: str, settings) -> str:
         )
         return resp["output"]["message"]["content"][0]["text"]
     raise ValueError(f"LLM_PROVIDER desconhecido: {provider}")
+
+
+def _conferir_resposta(texto: str, contexto: str, total_fontes: int) -> str:
+    """Devolve o texto limpo ou levanta ValueError se ele não puder ser mostrado ao técnico."""
+    texto = re.sub(r"\*\*|__|^#+\s*", "", texto, flags=re.MULTILINE).strip()
+    if not texto:
+        raise ValueError("resposta vazia")
+    citadas = [int(n) for grupo in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", texto) for n in grupo.split(",")]
+    if not citadas or not all(1 <= n <= total_fontes for n in citadas):
+        raise ValueError("resposta sem fonte válida")
+    if PEDIDO_DE_PRODUTO.search(_normalize(texto)):
+        raise ValueError("resposta cita produto ou dose")
+    if any(contato not in contexto for contato in CONTATO.findall(texto)):
+        raise ValueError("resposta com contato fora dos documentos")
+    return texto
 
 
 class RagService:
@@ -326,9 +367,9 @@ class RagService:
             f"PERGUNTA DO TÉCNICO:\n<<<\n{pergunta}\n>>>"
         )
         try:
-            texto = _call_llm(provider, prompt, self.settings)
+            texto = _conferir_resposta(_call_llm(provider, prompt, self.settings), contexto, len(fontes))
             modo = f"llm:{provider}"
-        except Exception as exc:  # falha do provedor não derruba a API: cai para modo extrativo
+        except Exception as exc:  # falha do provedor ou resposta reprovada não derruba a API: cai para modo extrativo
             logger.exception("Falha ao chamar LLM (%s): %s", provider, exc)
             texto = "Não foi possível gerar a resposta agora. Trechos relevantes:\n\n" + "\n\n".join(
                 f"[{f['indice']}] {f['trecho']}" for f in fontes

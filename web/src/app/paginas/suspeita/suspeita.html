@@ -228,7 +228,7 @@
               <summary>Tirar uma dúvida</summary>
               <form (submit)="perguntar($event, q.value)">
                 <label for="pergunta">Sua pergunta</label>
-                <p id="pergunta-ajuda" class="ajuda">Não escreva nome, CPF ou telefone. O assistente não indica produtos nem doses.</p>
+                <p id="pergunta-ajuda" class="ajuda">Não escreva nome, CPF ou telefone. O assistente não indica produtos nem doses. A pergunta vai para o Gemini, a IA do Google.</p>
                 <textarea #q id="pergunta" rows="2" maxlength="1000" aria-describedby="pergunta-ajuda"></textarea>
                 <button type="submit" class="botao" [disabled]="perguntando()">{{ perguntando() ? 'Buscando…' : 'Perguntar' }}</button>
               </form>
@@ -239,6 +239,9 @@
                     <p>Trechos dos documentos oficiais:</p>
                   } @else {
                     <p class="resposta">{{ o.resposta }}</p>
+                    @if (o.modo.startsWith('llm:')) {
+                      <p class="ajuda">Texto escrito por inteligência artificial a partir dos documentos abaixo. Pode errar: confira na fonte.</p>
+                    }
                   }
                   @if (o.fontes.length) {
                     <ng-container [ngTemplateOutlet]="fonte" [ngTemplateOutletContext]="{ $implicit: o.fontes[0] }" />
