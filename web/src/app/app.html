@@ -3,64 +3,77 @@
 <header class="topo" #topo>
   <div class="topo-dentro">
     @if (layout.emPassos()) {
-      <span class="marca">Registrar suspeita</span>
-      <button type="button" (click)="layout.pedidoCancelar.set(true)">Cancelar</button>
+    <button type="button" class="marca" (click)="layout.pedidoCancelar.set(true)">
+      <img src="favicon.svg" alt="" width="28" height="28" />{{ nomeApp }}
+    </button>
+    <button type="button" (click)="layout.pedidoCancelar.set(true)">Cancelar</button>
     } @else {
-      <a class="marca" [routerLink]="acesso.sessao() ? '/inicio' : '/'">{{ nomeApp }}</a>
-      @if (acesso.sessao()) {
-        <nav aria-label="Principal">
-          <!-- No celular estes três ficam na barra de baixo; no topo resta só "Sair". -->
-          <a class="so-largo" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
-          <a class="so-largo" routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
-          <a class="so-largo" routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
-          <button type="button" (click)="sair()">Sair</button>
-        </nav>
-      }
-    }
+    <a class="marca" [routerLink]="acesso.sessao() ? '/inicio' : '/'"
+      ><img src="favicon.svg" alt="" width="28" height="28" />{{ nomeApp }}</a
+    >
+    @if (acesso.sessao()) {
+    <nav aria-label="Principal">
+      <!-- No celular estes três ficam na barra de baixo; no topo resta só "Sair". -->
+      <a class="so-largo" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
+      <a class="so-largo" routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
+      <a class="so-largo" routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
+      <button type="button" (click)="sair()">Sair</button>
+    </nav>
+    } }
   </div>
 </header>
 
 <div role="status">
-  @switch (servidor.estado()) {
-    @case ('acordando') {
-      <p class="faixa">O servidor está acordando. Pode levar cerca de 1 minuto.</p>
-    }
-    @case ('fora') {
-      <p class="faixa faixa-erro">
-        Sem conexão com o servidor.
-        <button type="button" class="link" (click)="servidor.verificar()">Tentar de novo</button>
-      </p>
-    }
-    @case ('pronto') {
-      @if (servidor.saude()?.modelo_dummy) {
-        <p class="faixa">
-          <strong>Modo de demonstração.</strong> O modelo de IA ainda não foi carregado, então toda foto volta como
-          “não foi possível avaliar”.
-        </p>
-      }
-    }
-  }
+  @switch (servidor.estado()) { @case ('acordando') {
+  <p class="faixa">O servidor está acordando. Pode levar cerca de 1 minuto.</p>
+  } @case ('fora') {
+  <p class="faixa faixa-erro">
+    Sem conexão com o servidor.
+    <button type="button" class="link" (click)="servidor.verificar()">Tentar de novo</button>
+  </p>
+  } @case ('pronto') { @if (servidor.saude()?.modelo_dummy) {
+  <p class="faixa">
+    <strong>Modo de demonstração.</strong> O modelo de IA ainda não foi carregado, então toda foto volta como “não foi
+    possível avaliar”.
+  </p>
+  } } }
 </div>
 
 <main id="conteudo" tabindex="-1">
   <router-outlet />
 </main>
 
+@if (!layout.emPassos()) {
 <footer class="rodape">
-  <div class="rodape-dentro">
-    <p><strong>Este aplicativo faz uma triagem, não um diagnóstico.</strong> Para confirmar, procure um técnico agrícola ou a Adab.</p>
-    <ul class="rodape-links">
-      <li><a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a></li>
-      <li><a routerLink="/privacidade" routerLinkActive="ativo" ariaCurrentWhenActive="page">Privacidade</a></li>
-    </ul>
-  </div>
+  <ul class="rodape-links">
+    <li><a routerLink="/sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">Como funciona</a></li>
+    <li><a routerLink="/privacidade" routerLinkActive="ativo" ariaCurrentWhenActive="page">Privacidade</a></li>
+  </ul>
 </footer>
-
-@if (acesso.sessao() && !layout.emPassos()) {
-  <!-- Depois do rodapé e "sticky": fica presa embaixo ao rolar, mas no fim da página não cobre o rodapé. -->
-  <nav class="barra" aria-label="Atalhos">
-    <a routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page">Início</a>
-    <a routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registrar</a>
-    <a routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Focos</a>
-  </nav>
+} @if (acesso.sessao() && !layout.emPassos()) {
+<a class="flutuante" routerLink="/duvidas" routerLinkActive="aqui" aria-label="Tirar uma dúvida"
+  ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 4h18v13H11l-5 4v-4H3z" />
+    <path d="M9.500 8.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .7-1 1.400M12 14.200v.3" /></svg
+  ><span class="so-largo">Dúvidas</span></a
+>
+} @if (acesso.sessao() && !layout.emPassos()) {
+<!-- Depois do rodapé e "sticky": fica presa embaixo ao rolar, mas no fim da página não cobre o rodapé. -->
+<nav class="barra" aria-label="Atalhos">
+  <a routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page"
+    ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10" /></svg
+    >Início</a
+  >
+  <a routerLink="/registrar" routerLinkActive="ativo" ariaCurrentWhenActive="page"
+    ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 7h5l1.500-3h5L16 7h5v13H3z" />
+      <circle cx="12" cy="13" r="3.750" /></svg
+    >Registrar</a
+  >
+  <a routerLink="/focos" routerLinkActive="ativo" ariaCurrentWhenActive="page"
+    ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg
+    >Focos</a
+  >
+</nav>
 }

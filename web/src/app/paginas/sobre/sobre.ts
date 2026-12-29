@@ -85,9 +85,9 @@ const FONTES = {
 
       <h2>Fotos de exemplo</h2>
       <p class="fonte">
-        Fotos de exemplo: CocoaMoniliaDataSet (Alvarado et al., 2025),
+        Fotos de exemplo e da tela de entrada: CocoaMoniliaDataSet (Alvarado et al., 2025),
         <a href="https://doi.org/10.5281/zenodo.17716661" target="_blank" rel="noopener">doi.org/10.5281/zenodo.17716661</a>,
-        licença CC BY 4.0. Imagens recortadas e reduzidas.
+        licença CC BY 4.0. Imagens recortadas, reduzidas e, em um exemplo, escurecida.
       </p>
 
       <h2>Dados</h2>

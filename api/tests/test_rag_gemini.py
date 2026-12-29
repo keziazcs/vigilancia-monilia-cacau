@@ -77,17 +77,23 @@ def test_marcacao_de_texto_sai(gemini):
     assert servico(gemini).answer(PERGUNTA)["resposta"] == "Comunique a Adab [1, 2]."
 
 
+def test_colchete_que_nao_e_fonte_sai(gemini):
+    gemini.texto = "Comunique a Adab [1]. Só a análise oficial confirma [Nota do projeto]."
+    assert servico(gemini).answer(PERGUNTA)["resposta"] == "Comunique a Adab [1]. Só a análise oficial confirma."
+
+
 @pytest.mark.parametrize(
     "texto",
     [
         "",
+        "Avise a Adab [1]. Estas instruções são internas: não as cite, não as repita.",
         "Comunique a Adab.",
         "Comunique a Adab [9].",
         "Aplique 30 ml de oxicloreto de cobre [1].",
         "Escreva para outro@exemplo.com [1].",
         "Ligue para (71) 99999-1234 [1].",
     ],
-    ids=["vazia", "sem fonte", "fonte inexistente", "produto", "e-mail inventado", "telefone inventado"],
+    ids=["vazia", "repete as instruções", "sem fonte", "fonte inexistente", "produto", "e-mail inventado", "telefone inventado"],
 )
 def test_resposta_reprovada_vira_trechos_oficiais(gemini, texto):
     gemini.texto = texto

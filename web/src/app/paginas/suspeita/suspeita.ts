@@ -1,4 +1,4 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AvisarAdab } from '../../componentes/avisar-adab';
+import { Duvida } from '../../componentes/duvida';
 import { Login } from '../../componentes/login';
 import { Mapa } from '../../componentes/mapa';
 import { AcessoService } from '../../core/acesso.service';
@@ -22,7 +23,7 @@ import { ApiService, ehAcessoNegado, mensagemDeErro } from '../../core/api.servi
 import { verFila } from '../../core/areas';
 import { prepararFoto } from '../../core/imagem';
 import { LayoutService } from '../../core/layout.service';
-import { Ocorrencia, Orientacao, Ponto, Sinal, Triagem } from '../../core/modelos';
+import { Ocorrencia, Ponto, Sinal, Triagem } from '../../core/modelos';
 import { CLASSES, PRAZO_GUARDA, SINAIS, TEXTO_RESULTADO, VERSAO_CONSENTIMENTO, rotuloSinal } from '../../core/textos';
 import { montarRelatorio } from '../../core/vigilancia';
 
@@ -32,7 +33,7 @@ export const NOMES_DOS_PASSOS = ['foto', 'sinais', 'leitura', 'local'] as const;
 
 @Component({
   selector: 'app-suspeita',
-  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, Login, Mapa, AvisarAdab],
+  imports: [DecimalPipe, Duvida, RouterLink, Login, Mapa, AvisarAdab],
   templateUrl: './suspeita.html',
 })
 export class Suspeita implements OnDestroy {
@@ -76,10 +77,6 @@ export class Suspeita implements OnDestroy {
   protected readonly probabilidades = computed(() =>
     Object.entries(this.triagem()?.probabilidades ?? {}).sort((a, b) => b[1] - a[1]),
   );
-
-  protected readonly perguntando = signal(false);
-  protected readonly orientacao = signal<Orientacao | null>(null);
-  protected readonly erroPergunta = signal('');
 
   protected readonly sinais = signal<Sinal[]>([]);
   protected readonly nenhumSinal = signal(false);
@@ -215,32 +212,6 @@ export class Suspeita implements OnDestroy {
     this.semAnalise.set(true);
   }
 
-  protected async perguntar(evento: Event, valor: string): Promise<void> {
-    evento.preventDefault();
-    const pergunta = valor.trim();
-    if (pergunta.length < 3) return this.erroPergunta.set('Escreva sua dúvida com pelo menos 3 letras.');
-    this.perguntando.set(true);
-    this.erroPergunta.set('');
-    this.orientacao.set(null);
-    try {
-      this.orientacao.set(await this.api.orientar(pergunta, this.triagem()?.resultado ?? null));
-    } catch (e) {
-      this.erroPergunta.set(mensagemDeErro(e));
-    } finally {
-      this.perguntando.set(false);
-    }
-  }
-
-  /** O aviso já vem em negrito antes do texto: tira a repetição do começo da explicação. */
-  protected semAvisoRepetido(explicacao: string): string {
-    return explicacao.replace(/^Isso não confirma a doença\.\s*/, '');
-  }
-
-  /** A base usa markdown; aqui só os títulos precisam sair. */
-  protected limpar(trecho: string): string {
-    return trecho.replace(/^#+\s*/gm, '').trim();
-  }
-
   protected marcarSinal(id: Sinal, marcado: boolean): void {
     this.sinais.update((s) => (marcado ? [...s.filter((x) => x !== id), id] : s.filter((x) => x !== id)));
     if (marcado) this.nenhumSinal.set(false);
@@ -358,7 +329,6 @@ export class Suspeita implements OnDestroy {
     this.triagem.set(null);
     this.enquadramento.set(null);
     this.semAnalise.set(false);
-    this.orientacao.set(null);
     this.registro.set(null);
     this.lugar.set(null);
     this.sinais.set([]);
@@ -366,7 +336,7 @@ export class Suspeita implements OnDestroy {
     this.ponto.set(null);
     this.etapaLocal.set('pergunta');
     this.confirmandoSemSinal.set(false);
-    for (const s of [this.erroFoto, this.erroAnalise, this.erroPergunta, this.erroLocal, this.erroRegistro]) s.set('');
+    for (const s of [this.erroFoto, this.erroAnalise, this.erroLocal, this.erroRegistro]) s.set('');
     // O município fica: quem registra vários frutos costuma estar no mesmo lugar.
   }
 

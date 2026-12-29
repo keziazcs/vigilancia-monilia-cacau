@@ -1,3 +1,4 @@
+import { LayoutService } from './core/layout.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -16,7 +17,7 @@ describe('App', () => {
     TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/health')).flush({ modelo_dummy: true });
     await tela.whenStable();
     expect(tela.nativeElement.textContent).toContain('Modo de demonstração');
-    expect(tela.nativeElement.textContent).toContain('triagem, não um diagnóstico');
+    expect(tela.nativeElement.textContent).not.toContain('triagem, não um diagnóstico'); // o aviso fica junto da resposta da IA
   });
 
   it('com sessão: topo com nome, Início, Registrar, Focos e Sair; barra com os três; rodapé com Como funciona e Privacidade', async () => {
@@ -30,9 +31,7 @@ describe('App', () => {
     expect(textos('header nav a, header nav button')).toEqual(['Início', 'Registrar', 'Focos', 'Sair']);
     expect(textos('nav.barra a')).toEqual(['Início', 'Registrar', 'Focos']);
     expect(textos('footer a')).toEqual(['Como funciona', 'Privacidade']);
-    expect(el.querySelector('footer')!.textContent!.replace(/\s+/g, ' ').trim()).toContain(
-      'Este aplicativo faz uma triagem, não um diagnóstico. Para confirmar, procure um técnico agrícola ou a Adab.',
-    );
+    expect([...el.querySelectorAll('footer p')].length).toBe(0);
     // Cada destino uma vez por faixa da tela: nada de "Como funciona" no topo.
     expect(textos('header a')).not.toContain('Como funciona');
   });
@@ -47,5 +46,22 @@ describe('App', () => {
     expect(topo[0].getAttribute('href')).toBe('/');
     expect(el.querySelector('nav.barra')).toBeNull();
     expect([...el.querySelectorAll('footer a')].map((a) => a.textContent!.trim())).toEqual(['Como funciona', 'Privacidade']);
+  });
+
+  it('nos passos de Registrar: a marca continua no topo e pede confirmação; sem rodapé, barra nem botão de dúvida', async () => {
+    TestBed.inject(AcessoService).entrar({ token: 't', email: 'demo@example.com', expira_em: '2999-01-01T00:00:00+00:00' });
+    const tela = TestBed.createComponent(App);
+    TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/health')).flush({ modelo_dummy: false });
+    await tela.whenStable();
+    const el = tela.nativeElement as HTMLElement;
+    expect(el.querySelector('a.flutuante')!.getAttribute('aria-label')).toBe('Tirar uma dúvida');
+    const layout = TestBed.inject(LayoutService);
+    layout.emPassos.set(true);
+    await tela.whenStable();
+    const marca = el.querySelector<HTMLButtonElement>('header button.marca')!;
+    expect(marca.textContent!.trim()).toBe('FitoRonda');
+    for (const s of ['footer', 'nav.barra', 'a.flutuante']) expect(el.querySelector(s)).toBeNull();
+    marca.click();
+    expect(layout.pedidoCancelar()).toBe(true);
   });
 });

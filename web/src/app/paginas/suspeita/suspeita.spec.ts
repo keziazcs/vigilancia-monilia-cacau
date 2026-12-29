@@ -56,7 +56,7 @@ describe('Registrar em 4 passos', () => {
   it('sem foto, qualquer passo volta ao 1; a barra de baixo some durante os passos', async () => {
     await ir('/registrar?passo=3');
     await tela.fixture.whenStable();
-    expect(texto()).toContain('Passo 1 de 4: foto');
+    expect(texto()).toContain('Passo 1 de 4');
     expect(TestBed.inject(Router).url).toBe('/registrar?passo=1');
     expect(TestBed.inject(LayoutService).emPassos()).toBe(true);
   });
@@ -66,7 +66,7 @@ describe('Registrar em 4 passos', () => {
     comFoto();
     await ir('/registrar?passo=2');
     const pedido = http.expectOne((r) => r.url.endsWith('/api/triagem'));
-    expect(texto()).toContain('Passo 2 de 4: sinais');
+    expect(texto()).toContain('Passo 2 de 4');
     expect(texto()).toContain('O que você viu no fruto?');
     expect(tela.routeNativeElement!.querySelectorAll('.sinal img').length).toBe(3);
 
@@ -85,12 +85,12 @@ describe('Registrar em 4 passos', () => {
 
     await ir('/registrar?passo=3');
     expect(texto()).toContain('Alerta: confira o fruto de perto');
-    expect(texto()).toContain('cerca de 3 em cada 10 frutos sadios também receberam este aviso');
+    expect(texto()).toContain('3 em cada 10 frutos sadios receberam este alerta');
     expect(texto()).toContain('Você viu');
     expect(texto()).toContain('Nenhum desses sinais');
     expect(texto()).toContain('O app leu');
     expect(texto()).toContain('Possível monilíase');
-    expect(texto().toLowerCase().split('não confirma a doença').length - 1).toBe(1);
+    expect(texto().split('Só a análise oficial confirma').length - 1).toBe(1);
     for (const faixa of ['Sinal forte', 'Sinal moderado', 'Sinal fraco', 'sinal fraco']) expect(texto()).not.toContain(faixa);
     // Alerta sem sinal marcado: conferir o fruto, com volta ao passo 2.
     expect(texto()).toContain('Olhe o fruto de novo, sem tocar. Procure inchaços, mancha marrom ou pó branco.');
@@ -101,7 +101,7 @@ describe('Registrar em 4 passos', () => {
     botao('Voltar e marcar um sinal').click();
     await tela.fixture.whenStable();
     tela.detectChanges();
-    expect(texto()).toContain('Passo 2 de 4: sinais');
+    expect(texto()).toContain('Passo 2 de 4');
   });
 
   it('se a análise falha, oferece tentar de novo ou continuar sem análise', async () => {
@@ -227,7 +227,8 @@ describe('Registrar em 4 passos', () => {
       .flush(triagem({ resultado: 'suspeita_monilia', acao_recomendada: 'Registre e comunique a Adab.', probabilidades: { monilia: 0.9, sadio: 0.1 } }));
     await tela.fixture.whenStable();
     await ir('/registrar?passo=3');
-    expect(texto()).toContain('Registre e comunique a Adab.');
+    expect(texto()).toContain('Registre a suspeita e comunique a Adab.');
+    expect(texto()).toContain('Não retire, não abra nem transporte');
     expect(texto()).not.toContain('Não viu nada?');
     expect(texto()).not.toContain('Voltar e marcar um sinal');
   });
@@ -235,7 +236,7 @@ describe('Registrar em 4 passos', () => {
   it.each([
     ['llm:gemini', 'Comunique a Adab [1].', true],
     ['extrativo_fallback', 'texto que não aparece', false],
-  ])('dúvida em modo %s: avisa que foi IA só quando foi', async (modo, resposta, ia) => {
+  ])('dúvida em modo %s: mostra a resposta da IA só quando houve; o aviso está sempre junto do campo', async (modo, resposta, ia) => {
     await ir('/registrar?passo=1');
     comFoto();
     await ir('/registrar?passo=2');
@@ -250,7 +251,7 @@ describe('Registrar em 4 passos', () => {
     tela.detectChanges();
     expect(texto()).toContain('Avise a Adab.');
     expect(texto().includes(resposta)).toBe(ia);
-    expect(texto().includes('Texto escrito por inteligência artificial')).toBe(ia);
+    expect(texto()).toContain('Pode errar: confira na fonte.');
   });
 
   it('com sinal marcado e foto sem alerta, a orientação é a de suspeita, sem "sinal forte" na foto', async () => {
@@ -286,5 +287,30 @@ describe('Registrar em 4 passos', () => {
     await new Promise((r) => setTimeout(r, 300));
     expect(TestBed.inject(Router).url).toBe('/inicio');
     expect(TestBed.inject(LayoutService).pedidoCancelar()).toBe(false);
+  });
+
+  it.each([
+    ['suspeita_monilia', 'A IA pode errar: nos testes, 3 em cada 10', true],
+    ['podridao_parda', 'a monilíase tem manchas parecidas', false],
+    ['sadio', 'a doença pode passar semanas sem sinal visível', false],
+    ['incerto', 'A sua observação conta', false],
+  ] as const)('resultado %s: nota certa, e ícone de alerta só no alerta', async (resultado, nota, alerta) => {
+    await ir('/registrar?passo=1');
+    comFoto();
+    await ir('/registrar?passo=2');
+    http.expectOne((r) => r.url.endsWith('/api/triagem')).flush(triagem({ resultado }));
+    await tela.fixture.whenStable();
+    await ir('/registrar?passo=3');
+    expect(tela.routeNativeElement!.querySelector('.nota-ia')!.textContent).toContain(nota);
+    expect(tela.routeNativeElement!.querySelector('.faixa-resultado .icone') !== null).toBe(alerta);
+  });
+
+  it('sessão vencida no passo 4: o login não mostra "Esqueci a senha", que perderia a foto', async () => {
+    await ir('/registrar?passo=1');
+    comFoto('outro');
+    TestBed.inject(AcessoService).sair();
+    await ir('/registrar?passo=4');
+    expect(tela.routeNativeElement!.querySelector('#senha')).not.toBeNull();
+    expect(texto()).not.toContain('Esqueci a senha');
   });
 });

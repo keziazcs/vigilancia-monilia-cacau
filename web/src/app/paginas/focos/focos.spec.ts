@@ -73,7 +73,7 @@ describe('Focos', () => {
     ]);
     expect(texto(el)).toContain('Exemplos simulados, não são casos reais.');
     expect(el.querySelector('.linhas .etiqueta')).toBeNull();
-    expect(texto(el)).toContain('Sem localização');
+    expect(texto(el)).toContain('sem localização');
     expect(el.querySelector('.alternar button[aria-pressed="true"]')!.textContent).toContain('Lista');
   });
 

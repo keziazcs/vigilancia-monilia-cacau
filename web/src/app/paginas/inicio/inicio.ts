@@ -35,17 +35,17 @@ import { agruparFocos, chaveDoLocal, haQuantosDias } from '../../core/vigilancia
         @if (emAndamento() || simulados() === 'todos') {
           <p class="situacao">
             @if (emAndamento()) {
-              {{ emAndamento() }} em verificação.
+              <span>{{ emAndamento() }} em verificação.</span>
             }
             @if (simulados() === 'todos') {
-              Exemplos simulados.
+              <span class="ajuda">Exemplos simulados.</span>
             }
           </p>
         }
       }
       <app-aviso-verificacao [verificacao]="verificacao" [recarregar]="recarregar" />
 
-      <p class="acao-fixa"><a class="botao principal" routerLink="/registrar">Registrar suspeita</a></p>
+      <p class="acao-fixa"><a class="botao principal" routerLink="/registrar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5l1.500-3h5L16 7h5v13H3z"/><circle cx="12" cy="13" r="3.750"/></svg>Registrar suspeita</a></p>
 
       @if (!erro() && primeira(); as a) {
         <section class="primeira-area" aria-labelledby="t-primeira">
@@ -64,6 +64,18 @@ import { agruparFocos, chaveDoLocal, haQuantosDias } from '../../core/vigilancia
               Sem localização.
             }
           </p>
+          <div class="acoes lado-a-lado-botoes">
+            <button type="button" class="botao escuro" [disabled]="verificacao.ocupado()" (click)="verificar()">
+              Vou verificar esta área
+            </button>
+            @if (rota(); as r) {
+              <a class="botao" [href]="r" target="_blank" rel="noopener"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4-5 7-8 7-12a7 7 0 0 0-14 0c0 4 3 7 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Abrir rota<span class="so-leitor"> (abre o Google Maps em outra aba)</span></a>
+            }
+            <a class="botao" routerLink="/focos" [queryParams]="{ area: a.chave }">Ver detalhes</a>
+          </div>
+          @if (rota()) {
+            <p class="ajuda">A rota leva à região aproximada, cerca de 1 km.</p>
+          }
           @if (a.lat !== null) {
             <app-mapa
               class="mapa-pequeno"
@@ -75,18 +87,6 @@ import { agruparFocos, chaveDoLocal, haQuantosDias } from '../../core/vigilancia
               [selecionado]="localDaPrimeira()"
               (selecionadoChange)="abrirNoMapa($event)"
             />
-          }
-          <div class="acoes lado-a-lado-botoes">
-            <button type="button" class="botao escuro" [disabled]="verificacao.ocupado()" (click)="verificar()">
-              Vou verificar esta área
-            </button>
-            @if (rota(); as r) {
-              <a class="botao" [href]="r" target="_blank" rel="noopener">Abrir rota<span class="so-leitor"> (abre o Google Maps em outra aba)</span></a>
-            }
-            <a class="botao" routerLink="/focos" [queryParams]="{ area: a.chave }">Ver detalhes</a>
-          </div>
-          @if (rota()) {
-            <p class="ajuda">A rota leva à região aproximada, cerca de 1 km.</p>
           }
         </section>
         @if (mais()) {

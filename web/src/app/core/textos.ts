@@ -21,36 +21,34 @@ export const HOSPEDAGEM = {
 };
 
 // Regra do projeto: "sinais compatíveis", nunca "detectada"; "sadio" nunca aparece como garantia.
+// `nota` é o aviso discreto logo abaixo da leitura.
 // `leitura` é o que aparece em "O app leu" no passo 3; sem ela, vale `curto`.
-export const TEXTO_RESULTADO: Record<ResultadoRegistro, { titulo: string; explicacao: string; curto: string; leitura?: string }> = {
+export const TEXTO_RESULTADO: Record<ResultadoRegistro, { titulo: string; curto: string; leitura?: string; nota: string }> = {
   suspeita_monilia: {
-    // É um aviso para conferir, não uma chance alta: 40,9% dos sadios com foto inteira (ml/RESULTADOS.md).
+    nota: 'A IA pode errar: nos testes, 3 em cada 10 frutos sadios receberam este alerta. Só a análise oficial confirma.',
+    // É um aviso para conferir, não uma chance alta: 29,5% dos sadios com foto inteira (D17, ml/RESULTADOS.md).
     titulo: 'Alerta: confira o fruto de perto',
-    explicacao:
-      'A foto parece ter sinais de monilíase, mas isso não confirma a doença. O alerta erra bastante: nos testes, cerca de 3 em cada 10 frutos sadios também receberam este aviso.',
     curto: 'Sinais compatíveis com monilíase',
     leitura: 'Possível monilíase',
   },
   podridao_parda: {
+    nota: 'A IA pode errar, e a monilíase tem manchas parecidas. Só a análise oficial confirma.',
     titulo: 'A foto tem sinais parecidos com podridão-parda',
-    explicacao: 'Isso é uma indicação, não um diagnóstico. A monilíase pode ter manchas parecidas.',
     curto: 'Sinais compatíveis com podridão-parda',
   },
   incerto: {
+    nota: 'A sua observação conta: se viu sinais, registre mesmo assim.',
     titulo: 'Não foi possível avaliar esta foto com segurança',
-    explicacao: 'Se você viu sinais no fruto, registre a suspeita mesmo assim. A sua observação conta.',
     curto: 'Triagem sem conclusão',
   },
   sadio: {
+    nota: 'A IA pode errar, e a doença pode passar semanas sem sinal visível. Se viu algo estranho, registre.',
     titulo: 'Não encontrei nesta foto sinais das doenças que conheço',
-    explicacao:
-      'Isso não garante que a planta está sadia. A monilíase pode passar semanas sem sinal visível. Se você viu algo estranho, registre.',
     curto: 'Sem sinais aparentes na foto',
   },
   nao_analisada: {
+    nota: 'A IA só lê frutos inteiros, vistos por fora. Vale o que você viu.',
     titulo: 'Foto não analisada',
-    explicacao:
-      'O modelo só aprendeu com frutos inteiros vistos por fora, então a leitura desta foto não seria confiável. Registre o que você viu no fruto.',
     curto: 'Foto não analisada pelo modelo',
   },
 };

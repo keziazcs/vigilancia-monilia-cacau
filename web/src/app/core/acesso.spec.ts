@@ -38,10 +38,13 @@ describe('Acesso', () => {
     const subtitulo = el.querySelector('.subtitulo-login')!;
     expect(subtitulo.textContent!.trim()).toBe('Vigilância da monilíase do cacau');
     expect(subtitulo.compareDocumentPosition(el.querySelector('h1')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(el.textContent).toContain('Acesso só para técnicos autorizados.');
+    expect(el.textContent).toContain('Primeiro acesso?');
     // Como funciona e Privacidade ficam só no rodapé: a página não repete esses destinos.
     const links = [...el.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]);
-    expect(links).toEqual([['/acesso', 'Solicitar acesso ou nova senha']]);
+    expect(links).toEqual([
+      ['/acesso', 'Esqueci a senha'],
+      ['/acesso', 'Solicitar conta'],
+    ]);
   });
 
   it('com sessão, / e /entrar levam ao início', async () => {

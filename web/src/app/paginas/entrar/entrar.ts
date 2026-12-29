@@ -9,13 +9,15 @@ import { SUBTITULO_APP } from '../../core/textos';
   selector: 'app-entrar',
   imports: [Login, RouterLink],
   template: `
+    <img class="capa" src="capa.jpg" alt="" />
     <div class="pagina entrar">
       <p class="subtitulo-login">{{ subtitulo }}</p>
       <h1>Registre suspeitas de monilíase no cacau e saiba qual área verificar primeiro.</h1>
-      <app-login (liberado)="seguir()" />
+      <app-login [comAjuda]="true" (liberado)="seguir()" />
       <div class="acesso">
-        <p>Acesso só para técnicos autorizados.</p>
-        <p><a routerLink="/acesso">Solicitar acesso ou nova senha</a></p>
+        <h2>Primeiro acesso?</h2>
+        <p>O aplicativo é de uso das equipes de campo. A conta é liberada depois da conferência dos seus dados.</p>
+        <a class="botao" routerLink="/acesso">Solicitar conta</a>
       </div>
     </div>
   `,

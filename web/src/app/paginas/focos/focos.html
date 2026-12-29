@@ -36,9 +36,7 @@
                   <span class="etiqueta">Simulado</span>
                 }
               </p>
-              @if (a.lat === null) {
-                <p>Sem localização</p>
-              }
+              <p class="meta">{{ haQuantosDias(a.esperando_desde) }}{{ a.itens.length > 1 ? ' · ' + a.itens.length + ' registros' : '' }}{{ a.lat === null ? ' · sem localização' : '' }}</p>
               <div class="acoes iguais">
                 <button type="button" class="botao escuro" [disabled]="verificacao.ocupado()" (click)="verificar(a)">
                   Vou verificar esta área
@@ -176,9 +174,7 @@
           <span class="etiqueta">Simulado</span>
         }
       </span>
-      @if (a.lat === null) {
-        <span>Sem localização</span>
-      }
+      <span class="meta">{{ haQuantosDias(a.esperando_desde) }}{{ a.itens.length > 1 ? ' · ' + a.itens.length + ' registros' : '' }}{{ a.lat === null ? ' · sem localização' : '' }}</span>
     </span>
     <span class="linha-seta" aria-hidden="true">›</span>
   </button>

@@ -5,7 +5,6 @@ import { CANAIS, CANAIS_LIDOS_EM } from '../core/textos';
 @Component({
   selector: 'app-avisar-adab',
   template: `
-    <pre class="relatorio" tabindex="0" aria-label="Relatório da suspeita">{{ relatorio() }}</pre>
     <div class="acoes iguais">
       @if (podeCompartilhar) {
         <button type="button" class="botao" [class.principal]="principal()" (click)="compartilhar()">Compartilhar relatório</button>
@@ -15,6 +14,7 @@ import { CANAIS, CANAIS_LIDOS_EM } from '../core/textos';
       }
     </div>
     <p role="status">{{ avisoCopia() }}</p>
+    <details [open]="aberto()"><summary>Ver o relatório</summary><pre class="relatorio" tabindex="0" aria-label="Relatório da suspeita">{{ relatorio() }}</pre></details>
     <h3>Canais oficiais</h3>
     <ul class="canais">
       @for (c of canais; track c.orgao) {
@@ -39,13 +39,16 @@ export class AvisarAdab {
   protected readonly canaisLidosEm = CANAIS_LIDOS_EM;
   protected readonly podeCompartilhar = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly avisoCopia = signal('');
+  /** Abre sozinho quando a cópia falha, porque a mensagem pede para selecionar o texto. */
+  protected readonly aberto = signal(false);
 
   protected async copiar(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.relatorio());
       this.avisoCopia.set('Relatório copiado.');
     } catch {
-      this.avisoCopia.set('Não consegui copiar. Selecione o texto acima e copie.');
+      this.aberto.set(true);
+      this.avisoCopia.set('Não consegui copiar. Selecione o texto abaixo e copie.');
     }
   }
 

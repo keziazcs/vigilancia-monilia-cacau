@@ -26,8 +26,14 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/focos/focos').then((m) => m.Focos),
   },
   {
+    path: 'duvidas',
+    canActivate: [soComSessao],
+    title: 'Dúvidas',
+    loadComponent: () => import('./paginas/duvidas/duvidas').then((m) => m.Duvidas),
+  },
+  {
     path: 'acesso',
-    title: 'Solicitar acesso',
+    title: 'Conta e senha',
     loadComponent: () => import('./paginas/acesso/acesso').then((m) => m.Acesso),
   },
   {

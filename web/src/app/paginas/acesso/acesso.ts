@@ -6,7 +6,7 @@ import { CONTATO, NOME_APP } from '../../core/textos';
   selector: 'app-acesso',
   template: `
     <article class="pagina texto">
-      <h1>Solicitar acesso</h1>
+      <h1>Conta e senha</h1>
       <p>As contas são liberadas pela equipe do projeto, uma por técnico.</p>
       <p>Não há cadastro aberto, porque o aplicativo mostra suspeitas ainda não confirmadas.</p>
       <p>Para pedir uma conta ou uma nova senha, escreva para <span class="endereco">{{ contato }}</span>, informando nome, instituição e município.</p>
@@ -16,5 +16,5 @@ import { CONTATO, NOME_APP } from '../../core/textos';
 })
 export class Acesso {
   protected readonly contato = CONTATO;
-  protected readonly mailto = `mailto:${CONTATO}?subject=${encodeURIComponent(`Pedido de acesso ao ${NOME_APP}`)}`;
+  protected readonly mailto = `mailto:${CONTATO}?subject=${encodeURIComponent(`Conta ou senha no ${NOME_APP}`)}`;
 }
