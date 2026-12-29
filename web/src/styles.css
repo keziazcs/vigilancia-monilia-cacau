@@ -380,7 +380,7 @@ blockquote footer { overflow-wrap: anywhere; }
 .faixa-resultado .icone { inline-size: 2.75rem; block-size: 2.75rem; padding: .375rem; background: var(--alerta); }
 @media (min-width: 60rem) {
   app-entrar { display: grid !important; grid-template-columns: 1.1fr 1fr; min-block-size: 38rem; }
-  .capa { block-size: 100%; }
+  .capa { block-size: 100%; object-position: center; }
   .primeira-area { margin-inline: 0; padding: 1.5rem; }
 }
 
@@ -434,7 +434,12 @@ input[type='text'], input[type='email'], input[type='password'], select { min-bl
 .leitura dd { font-size: 1.0625rem; }
 .leitura dd:last-child { margin: 0; }
 .faixa-resultado .icone { inline-size: 2.5rem; block-size: 2.5rem; }
-.capa { block-size: 9rem; }
+.moldura-capa { display: contents; }
+.moldura-capa source { display: none; }
+/* No celular, a proporção é a da própria foto: o fruto aparece inteiro. */
+@media (max-width: 59.99rem) {
+  .capa { block-size: auto; aspect-ratio: 8 / 5; object-position: center; }
+}
 .chamada-duvida { min-block-size: 3.25rem; padding: .625rem .875rem; }
 .chamada-duvida .icone { inline-size: 1.75rem; block-size: 1.75rem; }
 .duvida .chamada-duvida > span > span { display: none; }
@@ -451,7 +456,7 @@ input[type='text'], input[type='email'], input[type='password'], select { min-bl
 @media (min-width: 60rem) {
   h1 { font-size: 2rem; }
   .entrar h1 { font-size: 1.625rem; }
-  .capa { block-size: 100%; }
+  .capa { block-size: 100%; object-position: center; }
   .painel .primeira-area .mapa { block-size: 19rem; margin: 0; }
   .flutuante { inset: auto 1.5rem 1.5rem auto; padding-inline: 1rem 1.25rem; }
 }

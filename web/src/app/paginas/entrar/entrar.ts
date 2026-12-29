@@ -9,7 +9,10 @@ import { SUBTITULO_APP } from '../../core/textos';
   selector: 'app-entrar',
   imports: [Login, RouterLink],
   template: `
-    <img class="capa" src="capa.jpg" alt="" />
+    <picture class="moldura-capa">
+      <source media="(max-width: 59.99rem)" srcset="capa-celular.jpg" />
+      <img class="capa" src="capa.jpg" alt="" />
+    </picture>
     <div class="pagina entrar">
       <p class="subtitulo-login">{{ subtitulo }}</p>
       <h1>Registre suspeitas de monilíase no cacau e saiba qual área verificar primeiro.</h1>
