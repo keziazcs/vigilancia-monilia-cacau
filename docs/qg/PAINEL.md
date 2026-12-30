@@ -1,6 +1,6 @@
 # PAINEL — status do projeto
 
-_Atualizado em: 28/12/2026 (troca do modelo, D17)_
+_Atualizado em: 30/12/2026 (app publicado)_
 
 ## Onde estamos
 - Posicionamento aprovado (D2): vigilância precoce da monilíase, usuário principal técnico de campo, mapa simples obrigatório. Comparação com LLM fora do escopo (D6).
@@ -32,11 +32,13 @@ _Atualizado em: 28/12/2026 (troca do modelo, D17)_
 - Modelo local trocado pela versão `20261228-1506`, limiar de monilíase 0,35. Com foto inteira: recall 97,0% e 29,5% dos sadios acusados na Colômbia; 51,1% dos sadios acusados no Peru (`ml/RESULTADOS.md`).
 - API local: `/health` respondeu `modelo_dummy: false`, versão `20261228-1506`, `rag_pronto: true`. API com 117 aprovados e 1 pulado; front com 54 de 54 testes em 10 arquivos; `ng build` sem erro. Saídas em `evidencias/testes/`.
 
+### App publicado
+- O app está publicado em https://fitoronda.vercel.app. Em 30/12/2026 o endereço respondeu (HTTP 200) e a API aceitou essa origem (`ALLOWED_ORIGINS`).
+
 ### API publicada
-- A API está publicada em `https://vigilancia-moniliase-api.onrender.com`, com o modelo real: em 28/12/2026, 10h10, `/health` respondeu `modelo_dummy: false`, versão `20261222-1447`, e `rag_pronto: true`. Essa resposta é da versão antiga: a publicada só muda depois do envio ao GitHub e do deploy no Render.
+- A API está publicada em `https://vigilancia-moniliase-api.onrender.com`, com o modelo atual: em 30/12/2026, `/health` respondeu `modelo_dummy: false`, versão `20261228-1506`, e `rag_pronto: true`.
 
 ### Pendente
-- **Front (M8).** A API está publicada (ver abaixo) e `web/src/environments/environment.ts` aponta para ela. A publicação do front não foi conferida aqui: falta confirmar a URL dele e se `ALLOWED_ORIGINS` da API inclui essa URL. Em produção: `DATABASE_URL`, `ALLOWED_ORIGINS`, `DEMO_EMAIL` e `DEMO_SENHA` próprios.
 - Confirmar os canais oficiais exibidos em `web/src/app/core/textos.ts` antes de publicar (ver `web/README.md`, seção Pendente).
 - Rascunho do documento em `docs/pdf/`: mantido; a versão final ainda vai chegar.
 - PDF ABNT com as evidências; vídeo de backup da demo; `docker build` não testado; teste de paridade (T3).
@@ -48,11 +50,10 @@ _Atualizado em: 28/12/2026 (troca do modelo, D17)_
 | Dataset curado + treino disparado | 21/12 22h | ✅ treino concluído em 22/12 |
 | **Gate do modelo** | 22/12 22h | ⚠️ modelo entregue; recall de monilíase no teste 93,1%, abaixo da meta de 95%; limiar aprovado (D7) |
 | API pública | 23/12 12h | ✅ publicada, com o modelo real (conferido em 28/12) |
-| App ponta a ponta publicado | 23/12 18h | ⚠️ API publicada; front não conferido |
+| App ponta a ponta publicado | 23/12 18h | ✅ publicado em https://fitoronda.vercel.app (conferido em 30/12) |
 | Congelamento de código | 26/12 22h | ⚠️ código novo instalado às 22h30 |
 | Envio no AVA | 27/12 14h (limite 18h) | — |
 
 ## 🔴 Urgente agora
-1. Confirmar a publicação do front e o `ALLOWED_ORIGINS` da API com a URL dele.
-2. Levar as evidências de `evidencias/` e os números de `ml/RESULTADOS.md` para o PDF.
-3. Vídeo de backup da demo (R5).
+1. Levar as evidências de `evidencias/` e os números de `ml/RESULTADOS.md` para o PDF.
+2. Vídeo de backup da demo (R5).

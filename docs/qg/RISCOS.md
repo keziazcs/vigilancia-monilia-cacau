@@ -8,7 +8,7 @@ Gravidade: 🔴 crítico · 🟠 alto · 🟡 médio. Atualizado em 26/12/2026, 
 | R2 | "É só um wrapper / por que não ChatGPT?" sem evidência | 🟠 | Comparação com LLM saiu do escopo (D6). Resposta na banca: modelo próprio treinado, métricas em `ml/RESULTADOS.md`; comparação declarada como evolução | 26/12 | mitigado por escopo |
 | R3 | Validação fraca e viés de domínio (fotos estrangeiras) | 🔴 | Split por grupos + teste externo (Peru) feitos. Nenhuma foto da Bahia; no Peru, 57,8% dos sadios acusados e 91,4% da podridão-parda vira suspeita de monilíase | 23/12 | aberto — declarar como limitação |
 | R4 | Sem política para erro (falso negativo/positivo) | 🟠 | Limiar 0,35 priorizando recall (D17, aprovada em 28/12; substitui a D7); na fila, a foto pesa menos que qualquer sinal visto (D12); app nunca diz "não é monilíase"; falta tabela erro × consequência × mitigação | 24/12 | 🟡 |
-| R5 | Demo quebrar na apresentação | 🟠 | Deploy estável, aquecer servidor, QR code, vídeo de backup de 2 min | 26/12 | aberto — nada publicado ainda |
+| R5 | Demo quebrar na apresentação | 🟠 | Deploy estável, aquecer servidor, QR code, vídeo de backup de 2 min | 26/12 | aberto — app e API publicados (conferido em 30/12); falta o vídeo de backup |
 | R6 | Escopo grande entregue pela metade | 🟠 | MVP congelado: triagem + suspeita + mapa | 22/12 | 🟡 funciona localmente |
 | R7 | Furos éticos e legais (LGPD, prescrição, mapa expondo produtor) | 🟠 | Foto não guardada; coordenada arredondada (~1 km); Registrar e Focos com login por técnico e senha em hash (D11); `ml/MODEL_CARD.md` existe; faltam termo LGPD revisado e data card | 24/12 | 🟡 |
 | R8 | Números sem fonte | 🟠 | Fonte em todo número ou remoção | 22/12 | aberto |

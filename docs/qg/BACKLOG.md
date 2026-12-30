@@ -15,7 +15,7 @@ Estado conferido em 26/12/2026, 22h30. ✅ = implementado e verificado localment
 - [x] M6.2 Ajuste de interface (D16): nome FitoRonda, cabeçalho fixo, página Solicitar acesso, Início com título de situação, alerta da foto como aviso para conferir — 54 testes em 10 arquivos e build ok em 28/12
 - [x] M7 Fluxo de suspeita de monilíase com orientação de acionar a Adab — canais em `web/src/app/core/textos.ts`, a confirmar antes de publicar
 - [x] S1 → MUST (D2): registro de ocorrência, mapa simples e fila de verificação por pontos (D12), com login por técnico (D11)
-- [ ] M8 App e API publicadas — **parcial: API publicada** em `https://vigilancia-moniliase-api.onrender.com`, com o modelo real; front não conferido
+- [x] M8 App e API publicadas — app em https://fitoronda.vercel.app e API em `https://vigilancia-moniliase-api.onrender.com`, com o modelo `20261228-1506` (conferido em 30/12)
 - [ ] M9 PDF ABNT completo
 - [ ] M10 Apresentação com demo e vídeo de backup
 - [ ] 🟡 M11 Repositório organizado, reprodutível e sem segredos — estrutura (D9) e `.gitignore` (D10) prontos; repositório a cargo da Kézia

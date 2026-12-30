@@ -58,7 +58,7 @@ Checado com WebFetch/WebSearch em 21/12. O sandbox **não consegue baixar** de z
 
 **Para a apresentação, ainda falta rodar**: 3 seeds (média ± desvio), MobileNetV3 × EfficientNet-B0, e com/sem Mendeley via `--holdout-source`. Basta repetir o comando trocando `--seed` e `--model-name`.
 
-## 3. Código criado (`/home/claude/cacau/code/`)
+## 3. Código criado
 
 ```
 ml/train_colab.py                 pipeline completo em células "# %%" (Colab ou python direto; --smoke p/ teste sem dados)

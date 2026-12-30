@@ -1,4 +1,6 @@
-# Vigilância precoce da monilíase do cacau (Desafio 08 · SENAI CIMATEC)
+# Vigilância precoce da monilíase do cacau
+
+**App:** https://fitoronda.vercel.app
 
 > **Triagem, não laudo.** O sistema aponta *sinais compatíveis* com monilíase em fotos de frutos, registra a suspeita
 > num mapa simples e orienta o técnico a acionar o canal oficial de defesa agropecuária. Não confirma a doença, não
@@ -36,8 +38,7 @@ web/          front Angular 22: Início, Entrar, Registrar, Focos (fila e mapa) 
 ml/           treino, avaliação, RESULTADOS.md e MODEL_CARD.md
 docs/
   estudos/    pesquisa de base
-  qg/         painel, backlog, decisões, riscos e revisões diárias
-  pdf/        documento da entrega (rascunho ABNT)
+  qg/         painel, backlog, decisões, riscos
 evidencias/   figuras do modelo (modelo/) e saídas de testes e build (testes/)
 _origem/      zips de origem, fora do versionamento
 ```
